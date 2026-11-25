@@ -28,6 +28,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Qué bueno verte de nuevo."
+            android:accessibilityHeading="true"
             android:textColor="#14284B"
             android:textSize="32sp"
             android:textStyle="bold"/>
@@ -56,6 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:hint="tu@correo.com"
+            android:autofillHints="emailAddress"
             android:inputType="textEmailAddress"
             android:background="@android:drawable/editbox_background_normal"
             android:paddingHorizontal="16dp"
@@ -76,6 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:hint="Ingresa tu contraseña"
+            android:autofillHints="password"
             android:inputType="textPassword"
             android:background="@android:drawable/editbox_background_normal"
             android:paddingHorizontal="16dp"/>
@@ -123,6 +126,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Regístrate"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:textColor="#14284B"
                 android:textStyle="bold"/>
         </LinearLayout>

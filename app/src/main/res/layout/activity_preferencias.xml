@@ -28,7 +28,8 @@
             style="@style/Inc.Greeting"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Preferencias" />
+            android:text="Preferencias"
+            android:accessibilityHeading="true" />
 
         <!-- Al crear un movimiento -->
         <LinearLayout
@@ -52,10 +53,10 @@
                 <RadioButton android:id="@+id/rbTipoIngreso" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="16dp" android:text="Ingreso" />
             </RadioGroup>
 
-            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Categoría" />
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Categoría" android:labelFor="@id/spCategoriaDefecto" />
             <Spinner android:id="@+id/spCategoriaDefecto" android:layout_width="match_parent" android:layout_height="48dp" />
 
-            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Método de pago" />
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Método de pago" android:labelFor="@id/spMetodoDefecto" />
             <Spinner android:id="@+id/spMetodoDefecto" android:layout_width="match_parent" android:layout_height="48dp" />
         </LinearLayout>
 

@@ -88,7 +88,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val saldo = d.ingresosTotal - d.gastosTotal
         val ocultar = Preferencias.ocultarSaldo(ctx)
         val saldoTexto = if (saldo < 0) "-" + formatoCop(-saldo) else formatoCop(saldo)
-        v.findViewById<TextView>(R.id.tvSaldo).text = Preferencias.textoMonto(saldoTexto, ocultar)
+        v.findViewById<TextView>(R.id.tvSaldo).apply {
+            text = Preferencias.textoMonto(saldoTexto, ocultar)
+            contentDescription = if (ocultar) "Saldo oculto" else null // TalkBack no lee los puntos
+        }
         v.findViewById<TextView>(R.id.tvIngresosCard).text = formatoCop(d.ingresosTotal)
         v.findViewById<TextView>(R.id.tvGastosCard).text = formatoCop(d.gastosTotal)
 

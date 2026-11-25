@@ -7,7 +7,7 @@
     android:paddingTop="24dp"
     android:paddingEnd="28dp">
 
-    <TextView style="@style/Inc.Greeting" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Perfil" />
+    <TextView style="@style/Inc.Greeting" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Perfil" android:accessibilityHeading="true" />
 
     <LinearLayout
         android:layout_width="match_parent"
