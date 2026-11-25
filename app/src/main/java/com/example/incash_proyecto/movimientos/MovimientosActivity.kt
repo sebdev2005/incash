@@ -9,6 +9,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
 import com.example.incash_proyecto.Sesion
 import android.widget.Button
@@ -19,7 +20,7 @@ import java.time.LocalDate
 
 class MovimientosActivity : AppCompatActivity() {
 
-    private val porPagina = 10
+    private var porPagina = 10
     private var limite: Int? = porPagina
     private var carga: Job? = null
 
@@ -32,6 +33,17 @@ class MovimientosActivity : AppCompatActivity() {
 
         lista = findViewById(R.id.listaMovimientos)
         filtro = findViewById(R.id.rgFiltro)
+
+        // Preferencias del usuario: tamaño de página y filtro inicial
+        porPagina = Preferencias.porPagina(this)
+        limite = porPagina
+        filtro.check(
+            when (Preferencias.filtroInicial(this)) {
+                "ingreso" -> R.id.rbIngresos
+                "gasto" -> R.id.rbGastos
+                else -> R.id.rbTodos
+            }
+        )
 
         filtro.setOnCheckedChangeListener { _, _ -> cargar() }
         findViewById<TextView>(R.id.tvVerMas).setOnClickListener {

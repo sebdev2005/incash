@@ -22,6 +22,18 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/btnPreferencias"
+        style="@style/Inc.BodySemi"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_card_outline"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="Preferencias" />
+
+    <TextView
         android:id="@+id/btnCerrarSesion"
         style="@style/Inc.BodySemi"
         android:layout_width="match_parent"

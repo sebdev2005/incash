@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.DashboardActivity
+import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
 import com.example.incash_proyecto.Sesion
 import com.example.incash_proyecto.movimientos.Movimiento
@@ -85,7 +86,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         // Saldo y totales
         val saldo = d.ingresosTotal - d.gastosTotal
-        v.findViewById<TextView>(R.id.tvSaldo).text = if (saldo < 0) "-" + formatoCop(-saldo) else formatoCop(saldo)
+        val ocultar = Preferencias.ocultarSaldo(ctx)
+        val saldoTexto = if (saldo < 0) "-" + formatoCop(-saldo) else formatoCop(saldo)
+        v.findViewById<TextView>(R.id.tvSaldo).text = Preferencias.textoMonto(saldoTexto, ocultar)
         v.findViewById<TextView>(R.id.tvIngresosCard).text = formatoCop(d.ingresosTotal)
         v.findViewById<TextView>(R.id.tvGastosCard).text = formatoCop(d.gastosTotal)
 

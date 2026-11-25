@@ -14,6 +14,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
 import android.widget.RadioGroup
 import kotlinx.coroutines.launch
@@ -54,6 +55,11 @@ class MovimientoFormActivity : AppCompatActivity() {
             spMetodo.setSelection(METODOS_PAGO.indexOf(existente.metodoPago).coerceAtLeast(0))
             fecha = existente.fecha
             btnEliminar.visibility = View.VISIBLE
+        } else {
+            // Valores por defecto elegidos en Preferencias
+            rgTipo.check(if (Preferencias.tipoPorDefecto(this) == "ingreso") R.id.rbIngreso else R.id.rbGasto)
+            spCategoria.setSelection(CATEGORIAS.indexOf(Preferencias.categoriaPorDefecto(this)).coerceAtLeast(0))
+            spMetodo.setSelection(METODOS_PAGO.indexOf(Preferencias.metodoPorDefecto(this)).coerceAtLeast(0))
         }
 
         tvFecha.text = etiquetaFecha(fecha)

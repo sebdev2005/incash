@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/inc_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="28dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="28dp"
+        android:paddingBottom="32dp">
+
+        <TextView
+            android:id="@+id/btnVolver"
+            style="@style/Inc.Link"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:text="‹ Volver" />
+
+        <TextView
+            style="@style/Inc.Greeting"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Preferencias" />
+
+        <!-- Al crear un movimiento -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_card"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Al crear un movimiento" />
+
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Tipo" />
+            <RadioGroup
+                android:id="@+id/rgTipoDefecto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbTipoGasto" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Gasto" />
+                <RadioButton android:id="@+id/rbTipoIngreso" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="16dp" android:text="Ingreso" />
+            </RadioGroup>
+
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Categoría" />
+            <Spinner android:id="@+id/spCategoriaDefecto" android:layout_width="match_parent" android:layout_height="48dp" />
+
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Método de pago" />
+            <Spinner android:id="@+id/spMetodoDefecto" android:layout_width="match_parent" android:layout_height="48dp" />
+        </LinearLayout>
+
+        <!-- Lista de movimientos -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lista de movimientos" />
+
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Filtro inicial" />
+            <RadioGroup
+                android:id="@+id/rgFiltroInicial"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbFiltroTodos" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:text="Todos" />
+                <RadioButton android:id="@+id/rbFiltroIngresos" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="12dp" android:text="Ingresos" />
+                <RadioButton android:id="@+id/rbFiltroGastos" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="12dp" android:text="Gastos" />
+            </RadioGroup>
+
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Movimientos por página" />
+            <RadioGroup
+                android:id="@+id/rgPagina"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbPagina10" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:text="10" />
+                <RadioButton android:id="@+id/rbPagina20" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="16dp" android:text="20" />
+                <RadioButton android:id="@+id/rbPagina50" style="@style/Inc.Body" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="16dp" android:text="50" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- Privacidad -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Privacidad" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swOcultarSaldo"
+                style="@style/Inc.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="48dp"
+                android:text="Ocultar saldo en Inicio" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Inc.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Los cambios se guardan automáticamente." />
+    </LinearLayout>
+</ScrollView>
