@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Incash"
+            android:text="@string/app_name"
             android:textColor="#14284B"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -27,7 +27,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Qué bueno verte de nuevo."
+            android:text="@string/que_bueno_verte_de_nuevo"
             android:accessibilityHeading="true"
             android:textColor="#14284B"
             android:textSize="32sp"
@@ -36,7 +36,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Inicia sesión y sigue en control de tu dinero."
+            android:text="@string/inicia_sesion_y_sigue_en_control"
             android:textColor="#5F6368"
             android:textSize="16sp"
             android:layout_marginTop="12dp"
@@ -46,7 +46,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Correo electrónico"
+            android:text="@string/label_email"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -56,7 +56,7 @@
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:hint="tu@correo.com"
+            android:hint="@string/hint_email"
             android:autofillHints="emailAddress"
             android:inputType="textEmailAddress"
             android:background="@android:drawable/editbox_background_normal"
@@ -67,7 +67,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Contraseña"
+            android:text="@string/label_password"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -77,7 +77,7 @@
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:hint="Ingresa tu contraseña"
+            android:hint="@string/ingresa_tu_contrasena"
             android:autofillHints="password"
             android:inputType="textPassword"
             android:background="@android:drawable/editbox_background_normal"
@@ -87,7 +87,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="¿Olvidaste tu contraseña?"
+            android:text="@string/olvidaste_tu_contrasena"
             android:textColor="#14284B"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -100,7 +100,7 @@
             android:id="@+id/btnLogin"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Iniciar sesión"
+            android:text="@string/iniciar_sesion"
             android:textColor="#FFFFFF"
             android:backgroundTint="#14284B"
             android:textAllCaps="false"
@@ -118,14 +118,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="¿Aún no tienes cuenta? "
+                android:text="@string/aun_no_tienes_cuenta"
                 android:textColor="#5F6368"/>
 
             <TextView
                 android:id="@+id/tvRegister"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Regístrate"
+                android:text="@string/registrate"
                 android:minHeight="48dp"
                 android:gravity="center_vertical"
                 android:textColor="#14284B"
@@ -142,7 +142,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Tu tranquilidad es nuestra prioridad."
+            android:text="@string/tu_tranquilidad_es_nuestra_prioridad"
             android:textColor="#5F6368"
             android:textSize="12sp"
             android:gravity="center"/>

@@ -16,7 +16,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Movimientos"
+            android:text="@string/movimientos"
             android:accessibilityHeading="true"
             android:textColor="#14284B"
             android:textSize="32sp"
@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="24dp"
-            android:text="Consulta y administra tus ingresos y gastos"
+            android:text="@string/consulta_y_administra_tus_ingresos_y"
             android:textColor="#5F6368"
             android:textSize="16sp" />
 
@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Este mes"
+            android:text="@string/este_mes"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -44,7 +44,7 @@
             android:id="@+id/tvIngresosMes"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ingresos: +$0"
+            android:text="@string/ingresos_mes_inicial"
             android:textColor="#14284B" />
 
         <TextView
@@ -52,7 +52,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            android:text="Gastos: -$0"
+            android:text="@string/gastos_mes_inicial"
             android:textColor="#14284B" />
 
         <RadioGroup
@@ -67,19 +67,19 @@
                 android:id="@+id/rbTodos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Todos" />
+                android:text="@string/todos" />
 
             <RadioButton
                 android:id="@+id/rbIngresos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ingresos" />
+                android:text="@string/ingresos" />
 
             <RadioButton
                 android:id="@+id/rbGastos"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gastos" />
+                android:text="@string/gastos" />
         </RadioGroup>
 
         <Button
@@ -88,7 +88,7 @@
             android:layout_height="56dp"
             android:layout_marginBottom="24dp"
             android:backgroundTint="#14284B"
-            android:text="Agregar movimiento"
+            android:text="@string/agregar_movimiento"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
@@ -97,7 +97,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Historial"
+            android:text="@string/historial"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -113,7 +113,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Aún no tienes movimientos"
+            android:text="@string/aun_no_tienes_movimientos"
             android:textColor="#5F6368"
             android:visibility="gone" />
 
@@ -124,7 +124,7 @@
             android:layout_marginTop="16dp"
             android:gravity="center"
             android:padding="8dp"
-            android:text="Ver más movimientos"
+            android:text="@string/ver_mas_movimientos"
             android:minHeight="48dp"
             android:textColor="#14284B"
             android:textStyle="bold"
@@ -137,7 +137,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="24dp"
             android:padding="8dp"
-            android:text="Cerrar sesión"
+            android:text="@string/cerrar_sesion"
             android:minHeight="48dp"
             android:gravity="center_vertical"
             android:textColor="#14284B"
