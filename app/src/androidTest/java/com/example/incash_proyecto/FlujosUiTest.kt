@@ -10,6 +10,7 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -93,6 +94,7 @@ class FlujosUiTest {
         ActivityScenario.launch(MovimientosActivity::class.java).use {
             onView(withId(R.id.btnNuevo)).perform(scrollTo(), click())
             onView(withId(R.id.etMonto)).perform(scrollTo(), replaceText("15000"))
+            onView(withId(R.id.etMonto)).check(matches(withText("15.000"))) // se formatea mientras se escribe
             onView(withId(R.id.etDescripcion)).perform(scrollTo(), replaceText(descripcion))
             closeSoftKeyboard()
             onView(withId(R.id.btnGuardar)).perform(scrollTo(), click())
@@ -122,6 +124,62 @@ class FlujosUiTest {
         Preferencias.setOcultarSaldo(ctx, true)
         ActivityScenario.launch(DashboardActivity::class.java).use {
             esperar { onView(withId(R.id.tvSaldo)).check(matches(withText("$ ••••••"))) }
+        }
+    }
+
+    @Test
+    fun botonOjoOcultaYMuestraElSaldo() {
+        Sesion.iniciar(ctx, usuario)
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            esperar { onView(withId(R.id.tvSaldo)).check(matches(withText("$0"))) }
+            onView(withId(R.id.btnOjo)).perform(click())
+            onView(withId(R.id.tvSaldo)).check(matches(withText("$ ••••••")))
+            onView(withId(R.id.tvIngresosCard)).check(matches(withText("$0"))) // sin la opción, solo se oculta el saldo
+            assertEquals(true, Preferencias.ocultarSaldo(ctx))
+            onView(withId(R.id.btnOjo)).perform(click())
+            onView(withId(R.id.tvSaldo)).check(matches(withText("$0")))
+        }
+    }
+
+    @Test
+    fun opcionOcultarIngresosYGastosTapaLosDemasMontos() {
+        Sesion.iniciar(ctx, usuario)
+        Preferencias.setOcultarTodo(ctx, true)
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            esperar { onView(withId(R.id.tvIngresosCard)).check(matches(withText("$0"))) }
+            onView(withId(R.id.btnOjo)).perform(click())
+            onView(withId(R.id.tvIngresosCard)).check(matches(withText("$ ••••••")))
+            onView(withId(R.id.tvGastosMes)).check(matches(withText("$ ••••••")))
+            onView(withId(R.id.btnOjo)).perform(click())
+            onView(withId(R.id.tvIngresosCard)).check(matches(withText("$0")))
+        }
+    }
+
+    @Test
+    fun opcionOcultarAlAbrirEmpiezaConElSaldoOculto() {
+        Sesion.iniciar(ctx, usuario)
+        Preferencias.setOcultarSaldo(ctx, false) // la última vez se dejó visible
+        Preferencias.setOcultarAlAbrir(ctx, true)
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            esperar { onView(withId(R.id.tvSaldo)).check(matches(withText("$ ••••••"))) }
+        }
+    }
+
+    @Test
+    fun cerrarSesionPideConfirmacion() {
+        Sesion.iniciar(ctx, usuario)
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            onView(withId(R.id.navPerfil)).perform(click())
+            onView(withId(R.id.btnCerrarSesion)).perform(click())
+            onView(withText(R.string.cerrar_sesion_pregunta)).check(matches(isDisplayed()))
+
+            onView(withText(R.string.cancelar)).perform(click())
+            assertEquals(usuario.id, Sesion.usuarioId(ctx)) // cancelar no cierra la sesión
+
+            onView(withId(R.id.btnCerrarSesion)).perform(click())
+            onView(withText(R.string.cerrar_sesion)).inRoot(isDialog()).perform(click())
+            esperar { onView(withId(R.id.btnLogin)).check(matches(isDisplayed())) }
+            assertEquals(-1L, Sesion.usuarioId(ctx))
         }
     }
 

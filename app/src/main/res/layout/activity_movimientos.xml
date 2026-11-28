@@ -3,144 +3,160 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/inc_bg"
+    android:clipToPadding="false"
     android:fitsSystemWindows="true"
-    android:background="#FFFFFF">
+    android:paddingStart="28dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="28dp"
+    android:paddingBottom="32dp"
+    android:scrollbars="none">
 
+    <!-- clipChildren=false: que el contenedor no recorte la sombra de las tarjetas -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingVertical="32dp">
+        android:clipChildren="false"
+        android:orientation="vertical">
+
+        <include layout="@layout/boton_volver" />
 
         <TextView
+            style="@style/Inc.Greeting"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/movimientos"
+            android:layout_marginTop="4dp"
             android:accessibilityHeading="true"
-            android:textColor="#14284B"
-            android:textSize="32sp"
-            android:textStyle="bold" />
+            android:text="@string/movimientos" />
 
         <TextView
+            style="@style/Inc.Small"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="24dp"
-            android:text="@string/consulta_y_administra_tus_ingresos_y"
-            android:textColor="#5F6368"
-            android:textSize="16sp" />
+            android:layout_marginTop="8dp"
+            android:text="@string/consulta_y_administra_tus_ingresos_y" />
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Resumen del mes -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="@string/este_mes"
-            android:textColor="#14284B"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_card"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="22dp">
 
-        <TextView
-            android:id="@+id/tvIngresosMes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/ingresos_mes_inicial"
-            android:textColor="#14284B" />
+            <TextView
+                style="@style/Inc.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/este_mes" />
 
-        <TextView
-            android:id="@+id/tvGastosMes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:text="@string/gastos_mes_inicial"
-            android:textColor="#14284B" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resumen_ingresos" />
+                    <TextView android:id="@+id/tvIngresosMes" style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:text="@string/monto_cero_ingreso" android:textColor="@color/inc_blue" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/inc_border" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingStart="22dp">
+                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resumen_gastos" />
+                    <TextView android:id="@+id/tvGastosMes" style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="1" android:text="@string/monto_cero_gasto" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Filtros tipo chip -->
         <RadioGroup
             android:id="@+id/rgFiltro"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="20dp"
             android:checkedButton="@id/rbTodos"
             android:orientation="horizontal">
 
-            <RadioButton
-                android:id="@+id/rbTodos"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/todos" />
-
-            <RadioButton
-                android:id="@+id/rbIngresos"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/ingresos" />
-
-            <RadioButton
-                android:id="@+id/rbGastos"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/gastos" />
+            <RadioButton android:id="@+id/rbTodos" style="@style/Inc.Chip" android:text="@string/todos" />
+            <RadioButton android:id="@+id/rbIngresos" style="@style/Inc.Chip" android:layout_marginStart="8dp" android:text="@string/ingresos" />
+            <RadioButton android:id="@+id/rbGastos" style="@style/Inc.Chip" android:layout_marginStart="8dp" android:text="@string/gastos" />
         </RadioGroup>
 
-        <Button
+        <TextView
             android:id="@+id/btnNuevo"
+            style="@style/Inc.BodySemi"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginBottom="24dp"
-            android:backgroundTint="#14284B"
-            android:text="@string/agregar_movimiento"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/historial"
-            android:textColor="#14284B"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/listaMovimientos"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <TextView
-            android:id="@+id/tvVacio"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginTop="16dp"
-            android:text="@string/aun_no_tienes_movimientos"
-            android:textColor="#5F6368"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/tvVerMas"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_button_primary"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:padding="8dp"
-            android:text="@string/ver_mas_movimientos"
-            android:minHeight="48dp"
-            android:textColor="#14284B"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:text="@string/agregar_movimiento"
+            android:textColor="@color/inc_card" />
 
-        <TextView
-            android:id="@+id/tvCerrarSesion"
-            android:layout_width="wrap_content"
+        <!-- Historial -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
             android:layout_marginTop="24dp"
-            android:padding="8dp"
-            android:text="@string/cerrar_sesion"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:textColor="#14284B"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_card"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingTop="22dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="14dp">
+
+            <TextView
+                style="@style/Inc.CardTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/historial" />
+
+            <LinearLayout
+                android:id="@+id/listaMovimientos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvVacio"
+                style="@style/Inc.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/aun_no_tienes_movimientos"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvVerMas"
+                style="@style/Inc.Link"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:minHeight="48dp"
+                android:text="@string/ver_mas_movimientos"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

@@ -11,9 +11,11 @@
     android:paddingBottom="104dp"
     android:scrollbars="none">
 
+    <!-- clipChildren=false: que el contenedor no recorte la sombra de las tarjetas -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
         android:orientation="vertical">
 
         <!-- Encabezado -->
@@ -40,20 +42,39 @@
             android:background="@drawable/bg_card"
             android:elevation="2dp"
             android:orientation="vertical"
-            android:padding="22dp">
+            android:paddingStart="22dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="22dp">
 
-            <TextView
-                style="@style/Inc.Small"
-                android:layout_width="wrap_content"
+            <!-- El ojo ocupa 48dp (área táctil); por eso la tarjeta tiene menos relleno arriba y a la derecha -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/saldo_disponible" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Inc.Small"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/saldo_disponible" />
+
+                <ImageButton
+                    android:id="@+id/btnOjo"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/ocultar_saldo"
+                    android:src="@drawable/ic_ojo" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tvSaldo"
                 style="@style/Inc.CardTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:letterSpacing="-0.035"
                 android:text="@string/monto_cero"
                 android:textSize="40sp" />
@@ -62,12 +83,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="18dp"
+                android:layout_marginEnd="12dp"
                 android:background="@color/inc_border" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
+                android:layout_marginEnd="12dp"
                 android:orientation="horizontal">
 
                 <LinearLayout
@@ -108,14 +131,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:clipChildren="false"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="98dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_card_outline"
-                android:elevation="1dp"
+                android:background="@drawable/bg_card"
+                android:elevation="2dp"
                 android:orientation="vertical"
                 android:padding="16dp">
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
@@ -131,8 +155,8 @@
                 android:layout_width="0dp"
                 android:layout_height="98dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_card_outline"
-                android:elevation="1dp"
+                android:background="@drawable/bg_card"
+                android:elevation="2dp"
                 android:orientation="vertical"
                 android:padding="16dp">
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">

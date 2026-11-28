@@ -15,6 +15,8 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         view.findViewById<View>(R.id.btnPreferencias).setOnClickListener {
             startActivity(Intent(requireContext(), PreferenciasActivity::class.java))
         }
-        view.findViewById<View>(R.id.btnCerrarSesion).setOnClickListener { Sesion.cerrar(requireActivity()) }
+        view.findViewById<View>(R.id.btnCerrarSesion).setOnClickListener { Sesion.confirmarCerrar(requireActivity()) }
+        // Igual que el botón atrás del teléfono: el Dashboard vuelve a la pestaña Inicio.
+        view.findViewById<View>(R.id.btnVolver).setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
     }
 }

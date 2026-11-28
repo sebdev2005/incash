@@ -3,6 +3,7 @@ package com.example.incash_proyecto
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import androidx.appcompat.app.AlertDialog
 import com.example.incash_proyecto.db.Usuario
 
 /** Sesión del usuario guardada en SharedPreferences: se recuerda al cerrar la app. */
@@ -17,6 +18,16 @@ object Sesion {
     fun usuarioId(context: Context): Long = prefs(context).getLong("usuario_id", -1)
 
     fun nombre(context: Context): String = prefs(context).getString("nombre", "") ?: ""
+
+    /** Pregunta antes de cerrar sesión; usarlo desde los botones de "Cerrar sesión". */
+    fun confirmarCerrar(activity: Activity) {
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.cerrar_sesion_pregunta)
+            .setMessage(R.string.cerrar_sesion_mensaje)
+            .setNegativeButton(R.string.cancelar, null)
+            .setPositiveButton(R.string.cerrar_sesion) { _, _ -> cerrar(activity) }
+            .show()
+    }
 
     /** Borra la sesión y vuelve al login sin dejar pantallas atrás. */
     fun cerrar(activity: Activity) {

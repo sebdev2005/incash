@@ -41,8 +41,17 @@ object Preferencias {
     fun setPorPagina(c: Context, v: Int) = prefs(c).edit().putInt(clave(c, "pagina"), paginaValida(v)).apply()
 
     // Privacidad
+    /** Estado del ojo del Inicio: si los montos están ocultos ahora mismo. */
     fun ocultarSaldo(c: Context): Boolean = prefs(c).getBoolean(clave(c, "ocultar_saldo"), false)
     fun setOcultarSaldo(c: Context, v: Boolean) = prefs(c).edit().putBoolean(clave(c, "ocultar_saldo"), v).apply()
+
+    /** Al ocultar con el ojo, tapar también ingresos, gastos y demás montos del Inicio (no solo el saldo). */
+    fun ocultarTodo(c: Context): Boolean = prefs(c).getBoolean(clave(c, "ocultar_todo"), false)
+    fun setOcultarTodo(c: Context, v: Boolean) = prefs(c).edit().putBoolean(clave(c, "ocultar_todo"), v).apply()
+
+    /** Empezar con el saldo oculto cada vez que se abre la app o se inicia sesión. */
+    fun ocultarAlAbrir(c: Context): Boolean = prefs(c).getBoolean(clave(c, "ocultar_al_abrir"), false)
+    fun setOcultarAlAbrir(c: Context, v: Boolean) = prefs(c).edit().putBoolean(clave(c, "ocultar_al_abrir"), v).apply()
 
     /** Texto a mostrar para un monto ya formateado, según la preferencia. */
     fun textoMonto(formateado: String, ocultar: Boolean): String = if (ocultar) "$ ••••••" else formateado

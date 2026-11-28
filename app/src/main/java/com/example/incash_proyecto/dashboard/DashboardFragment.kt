@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -16,6 +17,7 @@ import com.example.incash_proyecto.R
 import com.example.incash_proyecto.Sesion
 import com.example.incash_proyecto.movimientos.Movimiento
 import com.example.incash_proyecto.movimientos.MovimientosRepo
+import com.example.incash_proyecto.movimientos.emojiCategoria
 import com.example.incash_proyecto.movimientos.formatoCop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -43,6 +45,33 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             .replaceFirstChar { it.uppercase() }
         view.findViewById<View>(R.id.tvVerTodos).setOnClickListener {
             (activity as? DashboardActivity)?.irAMovimientos()
+        }
+        // El ojo guarda su estado; si en Preferencias se pidió, tapa también los demás montos.
+        view.findViewById<View>(R.id.btnOjo).setOnClickListener {
+            Preferencias.setOcultarSaldo(requireContext(), !Preferencias.ocultarSaldo(requireContext()))
+            datos?.let { pintar(it) } ?: pintarSaldo(view)
+        }
+        pintarSaldo(view)
+    }
+
+    private var saldoTexto = "$0"
+    private var datos: Datos? = null
+
+    /** Pone un monto, o "$ ••••••" si está oculto (con una descripción legible para TalkBack). */
+    private fun TextView.monto(texto: String, ocultar: Boolean) {
+        text = Preferencias.textoMonto(texto, ocultar)
+        contentDescription = if (ocultar) getString(R.string.monto_oculto) else null
+    }
+
+    private fun pintarSaldo(v: View) {
+        val ocultar = Preferencias.ocultarSaldo(requireContext())
+        v.findViewById<TextView>(R.id.tvSaldo).apply {
+            text = Preferencias.textoMonto(saldoTexto, ocultar)
+            contentDescription = if (ocultar) getString(R.string.saldo_oculto) else null // TalkBack no lee los puntos
+        }
+        v.findViewById<ImageButton>(R.id.btnOjo).apply {
+            setImageResource(if (ocultar) R.drawable.ic_ojo_tachado else R.drawable.ic_ojo)
+            contentDescription = getString(if (ocultar) R.string.mostrar_saldo else R.string.ocultar_saldo)
         }
     }
 
@@ -83,21 +112,19 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun pintar(d: Datos) {
         val v = view ?: return
         val ctx = requireContext()
+        datos = d
+        val ocultarResto = Preferencias.ocultarSaldo(ctx) && Preferencias.ocultarTodo(ctx)
 
         // Saldo y totales
         val saldo = d.ingresosTotal - d.gastosTotal
-        val ocultar = Preferencias.ocultarSaldo(ctx)
-        val saldoTexto = if (saldo < 0) "-" + formatoCop(-saldo) else formatoCop(saldo)
-        v.findViewById<TextView>(R.id.tvSaldo).apply {
-            text = Preferencias.textoMonto(saldoTexto, ocultar)
-            contentDescription = if (ocultar) "Saldo oculto" else null // TalkBack no lee los puntos
-        }
-        v.findViewById<TextView>(R.id.tvIngresosCard).text = formatoCop(d.ingresosTotal)
-        v.findViewById<TextView>(R.id.tvGastosCard).text = formatoCop(d.gastosTotal)
+        saldoTexto = if (saldo < 0) "-" + formatoCop(-saldo) else formatoCop(saldo)
+        pintarSaldo(v)
+        v.findViewById<TextView>(R.id.tvIngresosCard).monto(formatoCop(d.ingresosTotal), ocultarResto)
+        v.findViewById<TextView>(R.id.tvGastosCard).monto(formatoCop(d.gastosTotal), ocultarResto)
 
         // Resumen mensual
-        v.findViewById<TextView>(R.id.tvIngresosMes).text = "+" + formatoCop(d.ingresosMes)
-        v.findViewById<TextView>(R.id.tvGastosMes).text = "-" + formatoCop(d.gastosMes)
+        v.findViewById<TextView>(R.id.tvIngresosMes).monto("+" + formatoCop(d.ingresosMes), ocultarResto)
+        v.findViewById<TextView>(R.id.tvGastosMes).monto("-" + formatoCop(d.gastosMes), ocultarResto)
 
         // Gastos por categoría (top 4 del mes)
         val porCategoria = d.gastosDelMes
@@ -105,7 +132,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             .map { (categoria, lista) -> categoria to lista.sumOf { it.monto } }
             .sortedByDescending { it.second }
         val top = porCategoria.take(4)
-        v.findViewById<TextView>(R.id.tvTotalCategorias).text = formatoCop(top.sumOf { it.second })
+        v.findViewById<TextView>(R.id.tvTotalCategorias).monto(formatoCop(top.sumOf { it.second }), ocultarResto)
 
         val colores = listOf(R.color.inc_blue, R.color.inc_navy, R.color.inc_gray, R.color.inc_border)
             .map { ContextCompat.getColor(ctx, it) }
@@ -118,7 +145,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             val fila = LayoutInflater.from(ctx).inflate(R.layout.item_categoria, llCategorias, false)
             fila.findViewById<TextView>(R.id.tvIcono).text = emojiCategoria(categoria)
             fila.findViewById<TextView>(R.id.tvNombre).text = categoria
-            fila.findViewById<TextView>(R.id.tvMonto).text = formatoCop(monto)
+            fila.findViewById<TextView>(R.id.tvMonto).monto(formatoCop(monto), ocultarResto)
             separar(fila, i)
             llCategorias.addView(fila)
         }
@@ -133,7 +160,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             fila.findViewById<TextView>(R.id.tvNombre).text = m.descripcion.ifBlank { m.categoria }
             fila.findViewById<TextView>(R.id.tvTipo).text = if (m.esIngreso) "Ingreso" else "Gasto"
             fila.findViewById<TextView>(R.id.tvMonto).apply {
-                text = (if (m.esIngreso) "+" else "-") + formatoCop(m.monto)
+                monto((if (m.esIngreso) "+" else "-") + formatoCop(m.monto), ocultarResto)
                 setTextColor(ContextCompat.getColor(ctx, if (m.esIngreso) R.color.inc_blue else R.color.inc_navy))
             }
             separar(fila, i)
@@ -149,14 +176,5 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun separar(fila: View, indice: Int) {
         if (indice == 0) return
         (fila.layoutParams as LinearLayout.LayoutParams).topMargin = (12 * resources.displayMetrics.density).toInt()
-    }
-
-    private fun emojiCategoria(categoria: String) = when (categoria) {
-        "Alimentación" -> "🍔"
-        "Transporte" -> "🚌"
-        "Entretenimiento" -> "🎮"
-        "Compras" -> "🛒"
-        "Salario" -> "💰"
-        else -> "📦"
     }
 }
