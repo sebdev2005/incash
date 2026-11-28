@@ -11,8 +11,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
-import com.example.incash_proyecto.Sesion
-import android.widget.Button
 import android.widget.RadioGroup
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -50,8 +48,8 @@ class MovimientosActivity : AppCompatActivity() {
             limite = null
             cargar()
         }
-        findViewById<TextView>(R.id.tvCerrarSesion).setOnClickListener { Sesion.cerrar(this) }
-        findViewById<Button>(R.id.btnNuevo).setOnClickListener {
+        findViewById<View>(R.id.btnVolver).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnNuevo).setOnClickListener {
             startActivity(Intent(this, MovimientoFormActivity::class.java))
         }
     }
@@ -74,8 +72,8 @@ class MovimientosActivity : AppCompatActivity() {
                 val hoy = LocalDate.now()
                 val (ingresos, gastos) = MovimientosRepo.totalesDesde(this@MovimientosActivity, hoy.withDayOfMonth(1))
                 val movimientos = MovimientosRepo.listar(this@MovimientosActivity, tipo, limite)
-                findViewById<TextView>(R.id.tvIngresosMes).text = "Ingresos: +" + formatoCop(ingresos)
-                findViewById<TextView>(R.id.tvGastosMes).text = "Gastos: -" + formatoCop(gastos)
+                findViewById<TextView>(R.id.tvIngresosMes).text = "+" + formatoCop(ingresos)
+                findViewById<TextView>(R.id.tvGastosMes).text = "-" + formatoCop(gastos)
                 pintar(movimientos, hoy)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -92,18 +90,21 @@ class MovimientosActivity : AppCompatActivity() {
             if (m.fecha != fechaActual) {
                 fechaActual = m.fecha
                 lista.addView(TextView(this).apply {
-                    text = etiquetaFecha(m.fecha, hoy)
-                    setTextColor(0xFF5F6368.toInt())
-                    textSize = 13f
-                    setPadding(0, (16 * resources.displayMetrics.density).toInt(), 0, 0)
+                    setTextAppearance(R.style.Inc_Tiny)
+                    text = etiquetaFecha(m.fecha, hoy).uppercase()
+                    letterSpacing = 0.08f
+                    setPadding(0, (16 * resources.displayMetrics.density).toInt(), 0, (4 * resources.displayMetrics.density).toInt())
                 })
             }
             val fila = layoutInflater.inflate(R.layout.item_movimiento, lista, false)
+            fila.findViewById<TextView>(R.id.tvIcono).text = emojiCategoria(m.categoria)
             fila.findViewById<TextView>(R.id.tvDescripcion).text = m.descripcion
             fila.findViewById<TextView>(R.id.tvDetalle).text =
                 listOfNotNull(m.categoria, m.metodoPago).joinToString(" · ")
-            fila.findViewById<TextView>(R.id.tvMonto).text =
-                (if (m.esIngreso) "+" else "-") + formatoCop(m.monto)
+            fila.findViewById<TextView>(R.id.tvMonto).apply {
+                text = (if (m.esIngreso) "+" else "-") + formatoCop(m.monto)
+                setTextColor(getColor(if (m.esIngreso) R.color.inc_blue else R.color.inc_navy))
+            }
             fila.setOnClickListener {
                 startActivity(Intent(this, MovimientoFormActivity::class.java).putExtra(MovimientoFormActivity.EXTRA, m))
             }

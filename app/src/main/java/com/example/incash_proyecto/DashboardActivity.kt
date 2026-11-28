@@ -52,6 +52,8 @@ class DashboardActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
+            // Se llega aquí al abrir la app con sesión o al iniciar sesión (no al rotar la pantalla).
+            if (Preferencias.ocultarAlAbrir(this)) Preferencias.setOcultarSaldo(this, true)
             seleccionar(Tab.INICIO)
         } else {
             tabActual = Tab.values()[savedInstanceState.getInt(KEY_TAB, 0)]

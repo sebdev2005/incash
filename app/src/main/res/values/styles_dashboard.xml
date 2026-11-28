@@ -40,6 +40,19 @@
         <item name="android:textColor">@color/inc_gray</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
+    <!-- Filtro tipo chip sobre un RadioButton (sin el círculo). -->
+    <style name="Inc.Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/texto_chip</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
     <style name="Inc.Link">
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/inc_blue</item>

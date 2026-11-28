@@ -21,7 +21,21 @@ val CATEGORIAS = arrayOf("Alimentación", "Transporte", "Entretenimiento", "Comp
 val METODOS_PAGO = arrayOf("Efectivo", "Tarjeta", "Transferencia")
 
 // Locale.GERMANY agrupa miles con punto, como el COP: 1500000 -> $1.500.000
-fun formatoCop(monto: Long): String = "$" + String.format(Locale.GERMANY, "%,d", monto)
+fun formatoCop(monto: Long): String = "$" + formatoMiles(monto)
+
+fun formatoMiles(monto: Long): String = String.format(Locale.GERMANY, "%,d", monto)
+
+/** Lee un monto escrito con puntos de miles ("1.500.000" -> 1500000); null si no hay dígitos. */
+fun montoDesdeTexto(texto: CharSequence): Long? = texto.filter(Char::isDigit).toString().toLongOrNull()
+
+fun emojiCategoria(categoria: String) = when (categoria) {
+    "Alimentación" -> "🍔"
+    "Transporte" -> "🚌"
+    "Entretenimiento" -> "🎮"
+    "Compras" -> "🛒"
+    "Salario" -> "💰"
+    else -> "📦"
+}
 
 private val formatoFecha = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es"))
 

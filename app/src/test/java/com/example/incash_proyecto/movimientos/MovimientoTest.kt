@@ -14,6 +14,15 @@ class MovimientoTest {
     }
 
     @Test
+    fun montoSeEscribeConPuntosYSeLeeSinEllos() {
+        assertEquals("100.000", formatoMiles(100_000))
+        assertEquals("999", formatoMiles(999))
+        assertEquals(1_500_000L, montoDesdeTexto("1.500.000"))
+        assertEquals(5L, montoDesdeTexto("0005"))
+        assertEquals(null, montoDesdeTexto(""))
+    }
+
+    @Test
     fun etiquetaFechaHoyAyerYOtra() {
         val hoy = LocalDate.of(2026, 11, 3)
         assertEquals("Hoy", etiquetaFecha(hoy, hoy))

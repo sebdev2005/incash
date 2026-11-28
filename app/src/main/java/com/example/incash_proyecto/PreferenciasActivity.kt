@@ -74,10 +74,15 @@ class PreferenciasActivity : AppCompatActivity() {
             )
         }
 
-        // Ocultar saldo
-        val sw = findViewById<SwitchCompat>(R.id.swOcultarSaldo)
-        sw.isChecked = Preferencias.ocultarSaldo(this)
-        sw.setOnCheckedChangeListener { _, marcado -> Preferencias.setOcultarSaldo(this, marcado) }
+        // Privacidad (mostrar u ocultar se hace con el ojo del Inicio)
+        findViewById<SwitchCompat>(R.id.swOcultarTodo).apply {
+            isChecked = Preferencias.ocultarTodo(this@PreferenciasActivity)
+            setOnCheckedChangeListener { _, marcado -> Preferencias.setOcultarTodo(this@PreferenciasActivity, marcado) }
+        }
+        findViewById<SwitchCompat>(R.id.swOcultarAlAbrir).apply {
+            isChecked = Preferencias.ocultarAlAbrir(this@PreferenciasActivity)
+            setOnCheckedChangeListener { _, marcado -> Preferencias.setOcultarAlAbrir(this@PreferenciasActivity, marcado) }
+        }
     }
 
     private fun configurarSpinner(id: Int, opciones: Array<String>, actual: String?, alElegir: (String) -> Unit) {

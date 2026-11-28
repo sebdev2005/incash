@@ -56,8 +56,6 @@
     <string name="eliminar">Eliminar</string>
     <string name="consulta_y_administra_tus_ingresos_y">Consulta y administra tus ingresos y gastos</string>
     <string name="este_mes">Este mes</string>
-    <string name="ingresos_mes_inicial">Ingresos: +$0</string>
-    <string name="gastos_mes_inicial">Gastos: -$0</string>
     <string name="todos">Todos</string>
     <string name="ingresos">Ingresos</string>
     <string name="gastos">Gastos</string>
@@ -66,7 +64,7 @@
     <string name="aun_no_tienes_movimientos">Aún no tienes movimientos</string>
     <string name="ver_mas_movimientos">Ver más movimientos</string>
     <string name="cerrar_sesion">Cerrar sesión</string>
-    <string name="volver">‹ Volver</string>
+    <string name="volver">Volver</string>
     <string name="preferencias">Preferencias</string>
     <string name="al_crear_un_movimiento">Al crear un movimiento</string>
     <string name="tipo">Tipo</string>
@@ -77,7 +75,6 @@
     <string name="pagina_20">20</string>
     <string name="pagina_50">50</string>
     <string name="privacidad">Privacidad</string>
-    <string name="ocultar_saldo_en_inicio">Ocultar saldo en Inicio</string>
     <string name="los_cambios_se_guardan_automaticamente">Los cambios se guardan automáticamente.</string>
     <string name="hola">Hola</string>
     <string name="este_es_el_resumen_de_tus">Este es el resumen de tus finanzas</string>
@@ -98,4 +95,14 @@
     <string name="movimientos_recientes_de_tu_cuenta">Movimientos recientes de tu cuenta</string>
     <string name="ver_todos">Ver todos →</string>
     <string name="nombre">Nombre</string>
+    <string name="ocultar_saldo">Ocultar saldo</string>
+    <string name="mostrar_saldo">Mostrar saldo</string>
+    <string name="saldo_oculto">Saldo oculto</string>
+    <string name="cerrar_sesion_pregunta">¿Cerrar sesión?</string>
+    <string name="cerrar_sesion_mensaje">Tendrás que ingresar tu correo y contraseña de nuevo.</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="privacidad_ayuda">El ojo del Inicio muestra u oculta tu saldo.</string>
+    <string name="ocultar_ingresos_y_gastos">Ocultar también ingresos y gastos</string>
+    <string name="ocultar_al_abrir">Ocultar el saldo al abrir la app</string>
+    <string name="monto_oculto">Monto oculto</string>
 </resources>

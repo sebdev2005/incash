@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón "volver" de la esquina superior izquierda; se incluye en cada pantalla secundaria. -->
+<ImageButton xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/btnVolver"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:layout_marginStart="-12dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:contentDescription="@string/volver"
+    android:src="@drawable/ic_volver" />
