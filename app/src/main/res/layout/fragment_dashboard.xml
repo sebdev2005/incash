@@ -22,14 +22,15 @@
             style="@style/Inc.Greeting"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Hola" />
+            android:text="@string/hola"
+            android:accessibilityHeading="true" />
 
         <TextView
             style="@style/Inc.Small"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Este es el resumen de tus finanzas" />
+            android:text="@string/este_es_el_resumen_de_tus" />
 
         <!-- Saldo -->
         <LinearLayout
@@ -45,7 +46,7 @@
                 style="@style/Inc.Small"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Saldo disponible" />
+                android:text="@string/saldo_disponible" />
 
             <TextView
                 android:id="@+id/tvSaldo"
@@ -54,7 +55,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:letterSpacing="-0.035"
-                android:text="$0"
+                android:text="@string/monto_cero"
                 android:textSize="40sp" />
 
             <View
@@ -74,8 +75,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical">
-                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="↑ Ingresos" />
-                    <TextView android:id="@+id/tvIngresosCard" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="$0" />
+                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resumen_ingresos" />
+                    <TextView android:id="@+id/tvIngresosCard" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/monto_cero" />
                 </LinearLayout>
 
                 <View
@@ -89,8 +90,8 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:paddingStart="22dp">
-                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="↓ Gastos" />
-                    <TextView android:id="@+id/tvGastosCard" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="$0" />
+                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resumen_gastos" />
+                    <TextView android:id="@+id/tvGastosCard" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/monto_cero" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -118,10 +119,10 @@
                 android:orientation="vertical"
                 android:padding="16dp">
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView style="@style/Inc.Link" android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_icon_blue" android:gravity="center" android:text="↑" />
-                    <TextView style="@style/Inc.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:letterSpacing="0.08" android:text="INGRESOS" />
+                    <TextView style="@style/Inc.Link" android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_icon_blue" android:gravity="center" android:text="@string/icono_flecha_arriba" android:importantForAccessibility="no" />
+                    <TextView style="@style/Inc.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:letterSpacing="0.08" android:text="@string/etiqueta_ingresos" />
                 </LinearLayout>
-                <TextView android:id="@+id/tvIngresosMes" style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:maxLines="1" android:text="+$0" />
+                <TextView android:id="@+id/tvIngresosMes" style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:maxLines="1" android:text="@string/monto_cero_ingreso" />
             </LinearLayout>
 
             <Space android:layout_width="12dp" android:layout_height="wrap_content" />
@@ -135,10 +136,10 @@
                 android:orientation="vertical"
                 android:padding="16dp">
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView style="@style/Inc.SmallSemi" android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_icon_neutral" android:gravity="center" android:text="↓" />
-                    <TextView style="@style/Inc.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:letterSpacing="0.08" android:text="GASTOS" />
+                    <TextView style="@style/Inc.SmallSemi" android:layout_width="24dp" android:layout_height="24dp" android:background="@drawable/bg_icon_neutral" android:gravity="center" android:text="@string/icono_flecha_abajo" android:importantForAccessibility="no" />
+                    <TextView style="@style/Inc.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:letterSpacing="0.08" android:text="@string/etiqueta_gastos" />
                 </LinearLayout>
-                <TextView android:id="@+id/tvGastosMes" style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:maxLines="1" android:text="-$0" />
+                <TextView android:id="@+id/tvGastosMes" style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:maxLines="1" android:text="@string/monto_cero_gasto" />
             </LinearLayout>
         </LinearLayout>
 
@@ -152,8 +153,8 @@
             android:orientation="vertical"
             android:padding="22dp">
 
-            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Gastos por categoría" />
-            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Distribución de tus gastos en el mes" />
+            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/gastos_por_categoria" />
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/distribucion_de_tus_gastos_en_el" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -176,8 +177,8 @@
                         android:layout_gravity="center"
                         android:gravity="center"
                         android:orientation="vertical">
-                        <TextView android:id="@+id/tvTotalCategorias" style="@style/Inc.SmallSemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="$0" android:textSize="14sp" />
-                        <TextView style="@style/Inc.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Total categorías" android:textSize="10sp" />
+                        <TextView android:id="@+id/tvTotalCategorias" style="@style/Inc.SmallSemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="@string/monto_cero" android:textSize="14sp" />
+                        <TextView style="@style/Inc.Tiny" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/total_categorias" android:textSize="11sp" />
                     </LinearLayout>
                 </FrameLayout>
 
@@ -201,8 +202,8 @@
             android:orientation="vertical"
             android:padding="22dp">
 
-            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Últimos movimientos" />
-            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Movimientos recientes de tu cuenta" />
+            <TextView style="@style/Inc.CardTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ultimos_movimientos" />
+            <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/movimientos_recientes_de_tu_cuenta" />
 
             <LinearLayout
                 android:id="@+id/llUltimos"
@@ -219,7 +220,9 @@
                 android:layout_marginTop="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:text="Ver todos →" />
+                android:text="@string/ver_todos"
+                android:minHeight="48dp"
+                android:gravity="center_vertical" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

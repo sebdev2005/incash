@@ -18,7 +18,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
-            android:text="Nuevo movimiento"
+            android:text="@string/nuevo_movimiento"
+            android:accessibilityHeading="true"
             android:textColor="#14284B"
             android:textSize="32sp"
             android:textStyle="bold" />
@@ -35,20 +36,20 @@
                 android:id="@+id/rbGasto"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gasto" />
+                android:text="@string/gasto" />
 
             <RadioButton
                 android:id="@+id/rbIngreso"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ingreso" />
+                android:text="@string/ingreso" />
         </RadioGroup>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Monto"
+            android:text="@string/monto"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -59,7 +60,8 @@
             android:layout_height="56dp"
             android:layout_marginBottom="24dp"
             android:background="@android:drawable/editbox_background_normal"
-            android:hint="0"
+            android:hint="@string/hint_monto"
+            android:importantForAutofill="no"
             android:inputType="number"
             android:maxLength="12"
             android:paddingHorizontal="16dp" />
@@ -68,7 +70,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Descripción"
+            android:text="@string/descripcion"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -79,7 +81,8 @@
             android:layout_height="56dp"
             android:layout_marginBottom="24dp"
             android:background="@android:drawable/editbox_background_normal"
-            android:hint="Ej: Almuerzo"
+            android:hint="@string/ej_almuerzo"
+            android:importantForAutofill="no"
             android:inputType="textCapSentences"
             android:maxLength="60"
             android:paddingHorizontal="16dp" />
@@ -88,7 +91,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Categoría"
+            android:text="@string/categoria"
+            android:labelFor="@id/spCategoria"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -103,7 +107,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Método de pago"
+            android:text="@string/metodo_de_pago"
+            android:labelFor="@id/spMetodo"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -118,7 +123,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Fecha"
+            android:text="@string/fecha"
+            android:labelFor="@id/tvFecha"
             android:textColor="#14284B"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -138,7 +144,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:backgroundTint="#14284B"
-            android:text="Guardar"
+            android:text="@string/guardar"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
@@ -150,7 +156,7 @@
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:backgroundTint="#DC2626"
-            android:text="Eliminar"
+            android:text="@string/eliminar"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="16sp"

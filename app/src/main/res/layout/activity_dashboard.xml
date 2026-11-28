@@ -25,11 +25,11 @@
             android:layout_marginBottom="32dp"
             android:background="@drawable/bg_fab"
             android:clickable="true"
-            android:contentDescription="Añadir movimiento"
+            android:contentDescription="@string/anadir_movimiento"
             android:elevation="6dp"
             android:focusable="true"
             android:gravity="center"
-            android:text="+"
+            android:text="@string/fab_mas"
             android:textColor="@color/inc_card"
             android:textSize="28sp" />
     </FrameLayout>
@@ -56,8 +56,8 @@
             android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏠" android:textSize="20sp" />
-            <TextView style="@style/Inc.NavLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Inicio" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icono_inicio" android:importantForAccessibility="no" android:textSize="20sp" />
+            <TextView style="@style/Inc.NavLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/inicio" />
         </LinearLayout>
 
         <LinearLayout
@@ -70,8 +70,8 @@
             android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📋" android:textSize="20sp" />
-            <TextView style="@style/Inc.NavLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Movimientos" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icono_movimientos" android:importantForAccessibility="no" android:textSize="20sp" />
+            <TextView style="@style/Inc.NavLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/movimientos" />
         </LinearLayout>
 
         <LinearLayout
@@ -84,8 +84,8 @@
             android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
             android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="👤" android:textSize="20sp" />
-            <TextView style="@style/Inc.NavLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Perfil" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/icono_perfil" android:importantForAccessibility="no" android:textSize="20sp" />
+            <TextView style="@style/Inc.NavLabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/perfil" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

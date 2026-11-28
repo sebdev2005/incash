@@ -7,7 +7,7 @@
     android:paddingTop="24dp"
     android:paddingEnd="28dp">
 
-    <TextView style="@style/Inc.Greeting" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Perfil" />
+    <TextView style="@style/Inc.Greeting" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/perfil" android:accessibilityHeading="true" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,9 +17,21 @@
         android:elevation="2dp"
         android:orientation="vertical"
         android:padding="22dp">
-        <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Nombre" />
+        <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nombre" />
         <TextView android:id="@+id/tvEmail" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/btnPreferencias"
+        style="@style/Inc.BodySemi"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_card_outline"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="@string/preferencias" />
 
     <TextView
         android:id="@+id/btnCerrarSesion"
@@ -31,6 +43,6 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center"
-        android:text="Cerrar sesión"
+        android:text="@string/cerrar_sesion"
         android:textColor="@color/inc_card" />
 </LinearLayout>
