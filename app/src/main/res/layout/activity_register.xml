@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:fillViewport="true"
     android:background="#FFFFFF">
 
@@ -230,7 +231,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="0dp">
 
             <CheckBox
                 android:id="@+id/cbTerms"
@@ -248,6 +249,16 @@
                 android:layout_marginStart="0dp"
                 android:text="@string/terms_and_privacy" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvVerTerminos"
+            style="@style/Inc.Link"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/leer_terminos" />
 
         <!-- Button: Crear cuenta -->
         <Button

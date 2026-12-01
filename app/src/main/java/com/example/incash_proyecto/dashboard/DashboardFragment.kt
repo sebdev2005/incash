@@ -1,5 +1,6 @@
 package com.example.incash_proyecto.dashboard
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,14 +17,18 @@ import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
 import com.example.incash_proyecto.Sesion
 import com.example.incash_proyecto.movimientos.Movimiento
+import com.example.incash_proyecto.movimientos.MovimientoFormActivity
 import com.example.incash_proyecto.movimientos.MovimientosRepo
 import com.example.incash_proyecto.movimientos.emojiCategoria
 import com.example.incash_proyecto.movimientos.formatoCop
+import com.example.incash_proyecto.movimientos.resumenPorCategoria
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -40,9 +45,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         view.findViewById<TextView>(R.id.tvSaludo).text = "Hola, ${Sesion.nombre(requireContext())}"
-        view.findViewById<TextView>(R.id.tvMes).text = LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es")))
-            .replaceFirstChar { it.uppercase() }
+        savedInstanceState?.getString(KEY_MES)?.let { mes = YearMonth.parse(it) }
+        pintarMes(view)
+        // Flechas del resumen mensual: se puede ir hacia atrás, pero no más allá del mes actual.
+        view.findViewById<View>(R.id.btnMesAnterior).setOnClickListener { cambiarMes(-1) }
+        view.findViewById<View>(R.id.btnMesSiguiente).setOnClickListener { cambiarMes(1) }
         view.findViewById<View>(R.id.tvVerTodos).setOnClickListener {
             (activity as? DashboardActivity)?.irAMovimientos()
         }
@@ -56,6 +63,31 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private var saldoTexto = "$0"
     private var datos: Datos? = null
+    private var mes: YearMonth = YearMonth.now()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_MES, mes.toString())
+    }
+
+    private fun cambiarMes(delta: Long) {
+        val nuevo = mes.plusMonths(delta)
+        if (nuevo.isAfter(YearMonth.now())) return
+        mes = nuevo
+        view?.let { pintarMes(it) }
+        cargarDatos()
+    }
+
+    private fun pintarMes(v: View) {
+        v.findViewById<TextView>(R.id.tvMes).text = mes
+            .format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es")))
+            .replaceFirstChar { it.uppercase() }
+        v.findViewById<View>(R.id.btnMesSiguiente).apply {
+            val habilitado = mes.isBefore(YearMonth.now())
+            isEnabled = habilitado
+            alpha = if (habilitado) 1f else 0.3f
+        }
+    }
 
     /** Pone un monto, o "$ ••••••" si está oculto (con una descripción legible para TalkBack). */
     private fun TextView.monto(texto: String, ocultar: Boolean) {
@@ -81,22 +113,26 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         cargarDatos()
     }
 
+    private var carga: Job? = null
+
     private fun cargarDatos() {
         val ctx = requireContext()
-        viewLifecycleOwner.lifecycleScope.launch {
+        val inicioMes = mes.atDay(1)
+        val finMes = mes.plusMonths(1).atDay(1) // sin incluir
+        carga?.cancel() // si se cambia de mes rápido, una carga vieja no pisa la nueva
+        carga = viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val inicioMes = LocalDate.now().withDayOfMonth(1)
                 val datos = coroutineScope {
                     val total = async { MovimientosRepo.totalesDesde(ctx, LocalDate.of(2000, 1, 1)) }
-                    val mes = async { MovimientosRepo.totalesDesde(ctx, inicioMes) }
+                    val delMes = async { MovimientosRepo.totalesDesde(ctx, inicioMes, finMes) }
                     val recientes = async { MovimientosRepo.listar(ctx, null, 4) }
                     val gastos = async { MovimientosRepo.listar(ctx, "gasto", null) }
                     val t = total.await()
-                    val m = mes.await()
+                    val m = delMes.await()
                     Datos(
                         t.first, t.second, m.first, m.second,
                         recientes.await(),
-                        gastos.await().filter { !it.fecha.isBefore(inicioMes) }
+                        gastos.await().filter { !it.fecha.isBefore(inicioMes) && it.fecha.isBefore(finMes) }
                     )
                 }
                 pintar(datos)
@@ -126,12 +162,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         v.findViewById<TextView>(R.id.tvIngresosMes).monto("+" + formatoCop(d.ingresosMes), ocultarResto)
         v.findViewById<TextView>(R.id.tvGastosMes).monto("-" + formatoCop(d.gastosMes), ocultarResto)
 
-        // Gastos por categoría (top 4 del mes)
-        val porCategoria = d.gastosDelMes
-            .groupBy { it.categoria }
-            .map { (categoria, lista) -> categoria to lista.sumOf { it.monto } }
-            .sortedByDescending { it.second }
-        val top = porCategoria.take(4)
+        // Gastos por categoría: hasta 4 porciones; las demás se suman en "Más categorías",
+        // así el total del centro coincide con los gastos del mes.
+        val top = resumenPorCategoria(d.gastosDelMes)
         v.findViewById<TextView>(R.id.tvTotalCategorias).monto(formatoCop(top.sumOf { it.second }), ocultarResto)
 
         val colores = listOf(R.color.inc_blue, R.color.inc_navy, R.color.inc_gray, R.color.inc_border)
@@ -140,7 +173,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         val llCategorias = v.findViewById<LinearLayout>(R.id.llCategorias)
         llCategorias.removeAllViews()
-        if (top.isEmpty()) llCategorias.addView(textoVacio("Sin gastos este mes"))
+        if (top.isEmpty()) llCategorias.addView(textoVacio("Sin gastos en este mes"))
         top.forEachIndexed { i, (categoria, monto) ->
             val fila = LayoutInflater.from(ctx).inflate(R.layout.item_categoria, llCategorias, false)
             fila.findViewById<TextView>(R.id.tvIcono).text = emojiCategoria(categoria)
@@ -163,9 +196,17 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 monto((if (m.esIngreso) "+" else "-") + formatoCop(m.monto), ocultarResto)
                 setTextColor(ContextCompat.getColor(ctx, if (m.esIngreso) R.color.inc_blue else R.color.inc_navy))
             }
+            // Igual que en Movimientos: tocar la fila abre la edición.
+            fila.setOnClickListener {
+                startActivity(Intent(ctx, MovimientoFormActivity::class.java).putExtra(MovimientoFormActivity.EXTRA, m))
+            }
             separar(fila, i)
             llUltimos.addView(fila)
         }
+    }
+
+    private companion object {
+        const val KEY_MES = "mes"
     }
 
     private fun textoVacio(texto: String) = TextView(requireContext()).apply {

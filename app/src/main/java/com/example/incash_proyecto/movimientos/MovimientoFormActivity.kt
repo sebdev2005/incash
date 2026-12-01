@@ -55,23 +55,41 @@ class MovimientoFormActivity : AppCompatActivity() {
             }
         }
 
-        spCategoria.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, CATEGORIAS)
         spMetodo.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, METODOS_PAGO)
+
+        // La lista de categorías depende del tipo. Una categoría vieja que ya no corresponde
+        // se conserva al editar, para no cambiarla sin que el usuario lo pida.
+        fun ponerCategorias(tipo: String, preferida: String?) {
+            var opciones = categoriasPara(tipo)
+            if (existente != null && existente.tipo == tipo && existente.categoria !in opciones) {
+                opciones += existente.categoria
+            }
+            spCategoria.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, opciones)
+            spCategoria.setSelection(opciones.indexOf(preferida).coerceAtLeast(0))
+        }
+        fun tipoMarcado() = if (rgTipo.checkedRadioButtonId == R.id.rbIngreso) "ingreso" else "gasto"
 
         if (existente != null) {
             findViewById<TextView>(R.id.tvTituloForm).text = "Editar movimiento"
             rgTipo.check(if (existente.esIngreso) R.id.rbIngreso else R.id.rbGasto)
             etMonto.setText(formatoMiles(existente.monto))
             etDescripcion.setText(existente.descripcion)
-            spCategoria.setSelection(CATEGORIAS.indexOf(existente.categoria).coerceAtLeast(0))
+            ponerCategorias(existente.tipo, existente.categoria)
             spMetodo.setSelection(METODOS_PAGO.indexOf(existente.metodoPago).coerceAtLeast(0))
             fecha = existente.fecha
             btnEliminar.visibility = View.VISIBLE
         } else {
             // Valores por defecto elegidos en Preferencias
             rgTipo.check(if (Preferencias.tipoPorDefecto(this) == "ingreso") R.id.rbIngreso else R.id.rbGasto)
-            spCategoria.setSelection(CATEGORIAS.indexOf(Preferencias.categoriaPorDefecto(this)).coerceAtLeast(0))
+            ponerCategorias(tipoMarcado(), Preferencias.categoriaPorDefecto(this))
             spMetodo.setSelection(METODOS_PAGO.indexOf(Preferencias.metodoPorDefecto(this)).coerceAtLeast(0))
+        }
+
+        // Al cambiar el tipo se mantiene la categoría si existe en la nueva lista (p. ej. "Otros").
+        rgTipo.setOnCheckedChangeListener { _, _ ->
+            val actual = spCategoria.selectedItem as? String
+            val tipo = tipoMarcado()
+            ponerCategorias(tipo, if (actual in categoriasPara(tipo)) actual else Preferencias.categoriaPorDefecto(this))
         }
 
         tvFecha.text = etiquetaFecha(fecha)
@@ -79,7 +97,9 @@ class MovimientoFormActivity : AppCompatActivity() {
             DatePickerDialog(this, { _, y, m, d ->
                 fecha = LocalDate.of(y, m + 1, d)
                 tvFecha.text = etiquetaFecha(fecha)
-            }, fecha.year, fecha.monthValue - 1, fecha.dayOfMonth).show()
+            }, fecha.year, fecha.monthValue - 1, fecha.dayOfMonth).apply {
+                datePicker.maxDate = System.currentTimeMillis() // no se registran movimientos en el futuro
+            }.show()
         }
 
         btnGuardar.setOnClickListener {

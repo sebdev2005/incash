@@ -35,13 +35,15 @@ object MovimientosRepo {
         }
     }
 
-    /** (ingresos, gastos) desde el día indicado. */
-    suspend fun totalesDesde(context: Context, desde: LocalDate): Pair<Long, Long> = withContext(Dispatchers.IO) {
+    /** (ingresos, gastos) desde el día indicado y, si se da [hasta], antes de ese día (sin incluirlo). */
+    suspend fun totalesDesde(context: Context, desde: LocalDate, hasta: LocalDate? = null): Pair<Long, Long> = withContext(Dispatchers.IO) {
+        val args = mutableListOf(Sesion.usuarioId(context).toString(), desde.toString())
+        if (hasta != null) args += hasta.toString()
         AppDb.get(context).readableDatabase.rawQuery(
             "select coalesce(sum(case when tipo = 'ingreso' then monto end), 0), " +
                 "coalesce(sum(case when tipo = 'gasto' then monto end), 0) " +
-                "from movimientos where usuario_id = ? and fecha >= ?",
-            arrayOf(Sesion.usuarioId(context).toString(), desde.toString())
+                "from movimientos where usuario_id = ? and fecha >= ?" + (if (hasta != null) " and fecha < ?" else ""),
+            args.toTypedArray()
         ).use { c ->
             c.moveToFirst()
             c.getLong(0) to c.getLong(1)

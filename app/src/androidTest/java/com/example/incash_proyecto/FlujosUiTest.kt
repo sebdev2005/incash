@@ -12,22 +12,27 @@ import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withSpinnerText
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.incash_proyecto.db.AppDb
 import com.example.incash_proyecto.db.Usuario
 import com.example.incash_proyecto.db.UsuariosRepo
+import com.example.incash_proyecto.movimientos.Movimiento
 import com.example.incash_proyecto.movimientos.MovimientoFormActivity
 import com.example.incash_proyecto.movimientos.MovimientosActivity
 import com.example.incash_proyecto.movimientos.MovimientosRepo
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Matchers.not
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 /** Pruebas funcionales de interfaz: se maneja la app como lo haría un usuario. */
 @RunWith(AndroidJUnit4::class)
@@ -181,6 +186,100 @@ class FlujosUiTest {
             esperar { onView(withId(R.id.btnLogin)).check(matches(isDisplayed())) }
             assertEquals(-1L, Sesion.usuarioId(ctx))
         }
+    }
+
+    @Test
+    fun recuperarContrasenaConCorreoYNombreLaCambia() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.tvOlvide)).perform(scrollTo(), click())
+            llenarRecuperacion(nombre = "prueba ui") // el registro dice "Prueba UI": no importan las mayúsculas
+            esperar { onView(withId(R.id.btnLogin)).check(matches(isDisplayed())) } // volvió al login
+
+            assertEquals(usuario.id, runBlocking { UsuariosRepo.login(ctx, correo, "nuevaclave1") }?.id)
+            assertEquals(null, runBlocking { UsuariosRepo.login(ctx, correo, clave) })
+        }
+    }
+
+    @Test
+    fun recuperarContrasenaConNombreIncorrectoNoCambiaNada() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.tvOlvide)).perform(scrollTo(), click())
+            llenarRecuperacion(nombre = "Otra Persona")
+            SystemClock.sleep(1500)
+            onView(withId(R.id.btnCambiar)).check(matches(isDisplayed())) // sigue en la pantalla de recuperación
+
+            assertEquals(usuario.id, runBlocking { UsuariosRepo.login(ctx, correo, clave) }?.id)
+            pressBackUnconditionally()
+        }
+    }
+
+    private fun guardarGasto(descripcion: String, monto: Long, categoria: String, fecha: LocalDate = LocalDate.now()) =
+        runBlocking { MovimientosRepo.guardar(ctx, Movimiento(null, "gasto", monto, categoria, "Efectivo", descripcion, fecha)) }
+
+    @Test
+    fun inicioPermiteVerElMesAnterior() {
+        Sesion.iniciar(ctx, usuario)
+        guardarGasto("Arriendo", 50_000, "Otros", LocalDate.now().minusMonths(1).withDayOfMonth(15))
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            esperar { onView(withId(R.id.tvGastosMes)).check(matches(withText("-$0"))) } // este mes no hay gastos
+            onView(withId(R.id.btnMesSiguiente)).check(matches(not(isEnabled()))) // no se puede ir al futuro
+            onView(withId(R.id.btnMesAnterior)).perform(scrollTo(), click())
+            esperar { onView(withId(R.id.tvGastosMes)).check(matches(withText("-$50.000"))) }
+            onView(withId(R.id.btnMesSiguiente)).perform(click())
+            esperar { onView(withId(R.id.tvGastosMes)).check(matches(withText("-$0"))) }
+        }
+    }
+
+    @Test
+    fun totalDeCategoriasCuadraConLosGastosDelMes() {
+        Sesion.iniciar(ctx, usuario)
+        listOf("Alimentación", "Transporte", "Compras", "Entretenimiento", "Otros")
+            .forEachIndexed { i, c -> guardarGasto("g$i", 10_000, c) }
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            esperar { onView(withId(R.id.tvGastosMes)).check(matches(withText("-$50.000"))) }
+            onView(withId(R.id.tvTotalCategorias)).check(matches(withText("$50.000")))
+        }
+    }
+
+    @Test
+    fun tocarUnMovimientoRecienteAbreLaEdicion() {
+        Sesion.iniciar(ctx, usuario)
+        guardarGasto("Almuerzo reciente", 20_000, "Alimentación")
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            esperar { onView(withText("Almuerzo reciente")).perform(scrollTo(), click()) } // la fila está más abajo: primero se baja hasta ella
+            esperar { onView(withId(R.id.tvTituloForm)).check(matches(withText("Editar movimiento"))) }
+            onView(withId(R.id.etMonto)).check(matches(withText("20.000")))
+            pressBackUnconditionally()
+        }
+    }
+
+    @Test
+    fun categoriasCambianSegunElTipo() {
+        Sesion.iniciar(ctx, usuario)
+        ActivityScenario.launch(MovimientoFormActivity::class.java).use {
+            onView(withId(R.id.rbIngreso)).perform(scrollTo(), click())
+            onView(withId(R.id.spCategoria)).check(matches(withSpinnerText("Salario")))
+            onView(withId(R.id.rbGasto)).perform(scrollTo(), click())
+            onView(withId(R.id.spCategoria)).check(matches(withSpinnerText("Alimentación")))
+        }
+    }
+
+    @Test
+    fun registroMuestraLosTerminos() {
+        ActivityScenario.launch(RegisterActivity::class.java).use {
+            onView(withId(R.id.tvVerTerminos)).perform(scrollTo(), click())
+            onView(withText(R.string.terminos_titulo)).check(matches(isDisplayed()))
+            onView(withText(R.string.entendido)).perform(click())
+        }
+    }
+
+    private fun llenarRecuperacion(nombre: String) {
+        onView(withId(R.id.etEmail)).perform(scrollTo(), replaceText(correo))
+        onView(withId(R.id.etNombre)).perform(scrollTo(), replaceText(nombre))
+        onView(withId(R.id.etNueva)).perform(scrollTo(), replaceText("nuevaclave1"))
+        onView(withId(R.id.etConfirmar)).perform(scrollTo(), replaceText("nuevaclave1"))
+        closeSoftKeyboard()
+        onView(withId(R.id.btnCambiar)).perform(scrollTo(), click())
     }
 
     /** Reintenta la verificación hasta [ms]: la BD se consulta fuera del hilo principal y Espresso no la espera. */

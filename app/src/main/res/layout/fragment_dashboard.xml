@@ -98,7 +98,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical">
-                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resumen_ingresos" />
+                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ingresos_totales" />
                     <TextView android:id="@+id/tvIngresosCard" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/monto_cero" />
                 </LinearLayout>
 
@@ -113,19 +113,46 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:paddingStart="22dp">
-                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resumen_gastos" />
+                    <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/gastos_totales" />
                     <TextView android:id="@+id/tvGastosCard" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/monto_cero" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
         <!-- Resumen mensual -->
-        <TextView
-            android:id="@+id/tvMes"
-            style="@style/Inc.Link"
-            android:layout_width="wrap_content"
+        <!-- Mes que se está viendo: con las flechas se revisan meses anteriores -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp" />
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnMesAnterior"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/mes_anterior"
+                android:src="@drawable/ic_chevron_izquierda" />
+
+            <TextView
+                android:id="@+id/tvMes"
+                style="@style/Inc.SmallSemi"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center" />
+
+            <ImageButton
+                android:id="@+id/btnMesSiguiente"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/mes_siguiente"
+                android:src="@drawable/ic_chevron_derecha" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -27,6 +27,7 @@
         <activity
             android:name=".DashboardActivity"
             android:exported="false" />
+        <activity android:name=".RecuperarClaveActivity" />
         <activity android:name=".PreferenciasActivity" android:theme="@style/Theme.Incashproyecto.FondoGris" />
         <activity android:name=".movimientos.MovimientosActivity" android:theme="@style/Theme.Incashproyecto.FondoGris" />
         <activity android:name=".movimientos.MovimientoFormActivity" android:windowSoftInputMode="adjustResize" />

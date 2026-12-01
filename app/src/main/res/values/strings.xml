@@ -105,4 +105,16 @@
     <string name="ocultar_ingresos_y_gastos">Ocultar también ingresos y gastos</string>
     <string name="ocultar_al_abrir">Ocultar el saldo al abrir la app</string>
     <string name="monto_oculto">Monto oculto</string>
+    <string name="recuperar_titulo">Recupera tu contraseña.</string>
+    <string name="recuperar_subtitulo">Escribe el correo y el nombre completo con los que te registraste, y elige una contraseña nueva.</string>
+    <string name="nueva_contrasena">Nueva contraseña</string>
+    <string name="cambiar_contrasena">Cambiar contraseña</string>
+    <string name="ingresos_totales">↑ Ingresos totales</string>
+    <string name="gastos_totales">↓ Gastos totales</string>
+    <string name="mes_anterior">Mes anterior</string>
+    <string name="mes_siguiente">Mes siguiente</string>
+    <string name="leer_terminos">Leer términos y política de privacidad</string>
+    <string name="terminos_titulo">Términos y política de privacidad</string>
+    <string name="terminos_texto">Incash es un proyecto académico para organizar tus finanzas personales.\n\n• Tus datos (cuenta y movimientos) se guardan solo en este teléfono. No se envían a ningún servidor ni se comparten con nadie.\n\n• Tu contraseña se guarda cifrada: nadie puede leerla, ni siquiera desde la app.\n\n• Si desinstalas la app o borras sus datos, toda la información se pierde y no se puede recuperar.\n\n• Quien conozca tu correo y tu nombre completo puede restablecer tu contraseña desde este teléfono.\n\n• Incash no da asesoría financiera: los resúmenes son solo informativos.</string>
+    <string name="entendido">Entendido</string>
 </resources>

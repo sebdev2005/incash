@@ -70,7 +70,7 @@ class MovimientosActivity : AppCompatActivity() {
         carga = lifecycleScope.launch {
             try {
                 val hoy = LocalDate.now()
-                val (ingresos, gastos) = MovimientosRepo.totalesDesde(this@MovimientosActivity, hoy.withDayOfMonth(1))
+                val (ingresos, gastos) = MovimientosRepo.totalesDesde(this@MovimientosActivity, hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1))
                 val movimientos = MovimientosRepo.listar(this@MovimientosActivity, tipo, limite)
                 findViewById<TextView>(R.id.tvIngresosMes).text = "+" + formatoCop(ingresos)
                 findViewById<TextView>(R.id.tvGastosMes).text = "-" + formatoCop(gastos)

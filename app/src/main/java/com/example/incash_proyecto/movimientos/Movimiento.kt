@@ -17,7 +17,25 @@ data class Movimiento(
     val esIngreso get() = tipo == "ingreso"
 }
 
-val CATEGORIAS = arrayOf("Alimentación", "Transporte", "Entretenimiento", "Compras", "Otros", "Salario")
+val CATEGORIAS_GASTO = arrayOf("Alimentación", "Transporte", "Entretenimiento", "Compras", "Otros")
+val CATEGORIAS_INGRESO = arrayOf("Salario", "Ventas", "Regalos", "Otros")
+
+/** Categorías que tienen sentido para el tipo ("ingreso" o "gasto"). */
+fun categoriasPara(tipo: String): Array<String> = if (tipo == "ingreso") CATEGORIAS_INGRESO else CATEGORIAS_GASTO
+
+const val MAS_CATEGORIAS = "Más categorías"
+
+/**
+ * Gastos sumados por categoría, de mayor a menor. Si hay más de [max], las menores se juntan
+ * en "Más categorías" para que la suma siga siendo el total del mes.
+ */
+fun resumenPorCategoria(movimientos: List<Movimiento>, max: Int = 4): List<Pair<String, Long>> {
+    val orden = movimientos.groupBy { it.categoria }
+        .map { (categoria, lista) -> categoria to lista.sumOf { it.monto } }
+        .sortedByDescending { it.second }
+    if (orden.size <= max) return orden
+    return orden.take(max - 1) + (MAS_CATEGORIAS to orden.drop(max - 1).sumOf { it.second })
+}
 val METODOS_PAGO = arrayOf("Efectivo", "Tarjeta", "Transferencia")
 
 // Locale.GERMANY agrupa miles con punto, como el COP: 1500000 -> $1.500.000
@@ -34,6 +52,9 @@ fun emojiCategoria(categoria: String) = when (categoria) {
     "Entretenimiento" -> "🎮"
     "Compras" -> "🛒"
     "Salario" -> "💰"
+    "Ventas" -> "🏷️"
+    "Regalos" -> "🎁"
+    MAS_CATEGORIAS -> "🗂️"
     else -> "📦"
 }
 

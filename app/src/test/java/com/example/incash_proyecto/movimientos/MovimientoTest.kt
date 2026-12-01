@@ -23,6 +23,35 @@ class MovimientoTest {
     }
 
     @Test
+    fun categoriasDependenDelTipo() {
+        assertEquals(true, "Salario" in categoriasPara("ingreso"))
+        assertEquals(false, "Salario" in categoriasPara("gasto"))
+        assertEquals(false, "Alimentación" in categoriasPara("ingreso"))
+    }
+
+    private fun gasto(categoria: String, monto: Long) =
+        Movimiento(null, "gasto", monto, categoria, "Efectivo", "x", LocalDate.of(2026, 11, 3))
+
+    @Test
+    fun resumenPorCategoriaSumaTodoAunqueHayaMuchasCategorias() {
+        val gastos = listOf(
+            gasto("Alimentación", 500), gasto("Transporte", 400), gasto("Compras", 300),
+            gasto("Entretenimiento", 200), gasto("Otros", 100), gasto("Alimentación", 50)
+        )
+        val resumen = resumenPorCategoria(gastos)
+        assertEquals(4, resumen.size)
+        assertEquals("Alimentación" to 550L, resumen[0])
+        assertEquals(MAS_CATEGORIAS to 300L, resumen[3]) // Entretenimiento + Otros
+        assertEquals(gastos.sumOf { it.monto }, resumen.sumOf { it.second }) // el total cuadra
+    }
+
+    @Test
+    fun resumenPorCategoriaConPocasNoAgrupa() {
+        val resumen = resumenPorCategoria(listOf(gasto("Compras", 10), gasto("Otros", 20)))
+        assertEquals(listOf("Otros" to 20L, "Compras" to 10L), resumen)
+    }
+
+    @Test
     fun etiquetaFechaHoyAyerYOtra() {
         val hoy = LocalDate.of(2026, 11, 3)
         assertEquals("Hoy", etiquetaFecha(hoy, hoy))

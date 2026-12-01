@@ -44,6 +44,30 @@ object UsuariosRepo {
                 if (clavesIguales(hashClave(clave, salt), c.getString(2))) Usuario(c.getLong(0), c.getString(1)) else null
             }
         }
+
+    /**
+     * "Olvidé mi contraseña": si el correo y el nombre completo coinciden con una cuenta,
+     * le pone la contraseña nueva (con salt nuevo). Devuelve false si no coinciden.
+     */
+    suspend fun cambiarClave(context: Context, email: String, nombre: String, nueva: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val db = AppDb.get(context).writableDatabase
+            val id = db.rawQuery("select id, nombre from usuarios where email = ?", arrayOf(email.lowercase())).use { c ->
+                if (c.moveToFirst() && mismoNombre(c.getString(1), nombre)) c.getLong(0) else null
+            } ?: return@withContext false
+            val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+            val valores = ContentValues().apply {
+                put("pass_hash", hashClave(nueva, salt))
+                put("salt", Base64.getEncoder().encodeToString(salt))
+            }
+            db.update("usuarios", valores, "id = ?", arrayOf(id.toString())) == 1
+        }
+}
+
+/** Compara nombres sin importar mayúsculas ni espacios de más ("ana  demo " = "Ana Demo"). */
+fun mismoNombre(a: String, b: String): Boolean {
+    fun normalizar(s: String) = s.trim().split(Regex("\\s+")).joinToString(" ")
+    return normalizar(a).equals(normalizar(b), ignoreCase = true)
 }
 
 /** PBKDF2: la contraseña nunca se guarda en texto plano. */
