@@ -20,9 +20,10 @@ android {
 
     buildTypes {
         release {
+            // Sin packageScope: optimizar solo las librerías dejaba clases de la app sin acceso
+            // a clases renombradas de Kotlin y el APK de release se cerraba al abrir (IllegalAccessError).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

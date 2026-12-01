@@ -114,6 +114,14 @@ class RegisterActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<TextView>(R.id.tvVerTerminos).setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.terminos_titulo)
+                .setMessage(R.string.terminos_texto)
+                .setPositiveButton(R.string.entendido, null)
+                .show()
+        }
+
         tvLogin.setOnClickListener {
             finish()
         }

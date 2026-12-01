@@ -8,7 +8,7 @@ import android.widget.RadioGroup
 import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
-import com.example.incash_proyecto.movimientos.CATEGORIAS
+import com.example.incash_proyecto.movimientos.categoriasPara
 import com.example.incash_proyecto.movimientos.METODOS_PAGO
 
 class PreferenciasActivity : AppCompatActivity() {
@@ -22,14 +22,18 @@ class PreferenciasActivity : AppCompatActivity() {
         // Tipo por defecto
         val rgTipo = findViewById<RadioGroup>(R.id.rgTipoDefecto)
         rgTipo.check(if (Preferencias.tipoPorDefecto(this) == "ingreso") R.id.rbTipoIngreso else R.id.rbTipoGasto)
+        // La categoría por defecto se elige entre las del tipo por defecto (gastos o ingresos).
+        fun ponerCategorias() = configurarSpinner(
+            R.id.spCategoriaDefecto, categoriasPara(Preferencias.tipoPorDefecto(this)), Preferencias.categoriaPorDefecto(this)
+        ) { Preferencias.setCategoriaPorDefecto(this, it) }
+
         rgTipo.setOnCheckedChangeListener { _, id ->
             Preferencias.setTipoPorDefecto(this, if (id == R.id.rbTipoIngreso) "ingreso" else "gasto")
+            ponerCategorias()
         }
 
         // Categoría y método de pago por defecto
-        configurarSpinner(R.id.spCategoriaDefecto, CATEGORIAS, Preferencias.categoriaPorDefecto(this)) {
-            Preferencias.setCategoriaPorDefecto(this, it)
-        }
+        ponerCategorias()
         configurarSpinner(R.id.spMetodoDefecto, METODOS_PAGO, Preferencias.metodoPorDefecto(this)) {
             Preferencias.setMetodoPorDefecto(this, it)
         }

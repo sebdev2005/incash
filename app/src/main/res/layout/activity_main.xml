@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:fillViewport="true"
     android:background="#FFFFFF">
 
@@ -85,15 +86,18 @@
 
         <!-- Botón Olvidaste contraseña -->
         <TextView
+            android:id="@+id/tvOlvide"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/olvidaste_tu_contrasena"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
             android:textColor="#14284B"
             android:textSize="13sp"
             android:textStyle="bold"
             android:layout_gravity="end"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="24dp"/>
+            android:layout_marginTop="0dp"
+            android:layout_marginBottom="12dp"/>
 
         <!-- Botón Iniciar sesión -->
         <Button

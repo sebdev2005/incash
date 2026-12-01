@@ -14,6 +14,14 @@ class ClaveTest {
     }
 
     @Test
+    fun mismoNombreIgnoraMayusculasYEspacios() {
+        assertTrue(mismoNombre("Ana Demo", "  ana   DEMO "))
+        assertTrue(mismoNombre("Ángela Ruiz", "ángela ruiz"))
+        assertFalse(mismoNombre("Ana Demo", "Ana"))
+        assertFalse(mismoNombre("Ana Demo", ""))
+    }
+
+    @Test
     fun claveDistintaNoCoincide() {
         val salt = ByteArray(16) { it.toByte() }
         assertFalse(clavesIguales(hashClave("12345678", salt), hashClave("12345679", salt)))

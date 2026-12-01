@@ -69,6 +69,10 @@ class MainActivity : AppCompatActivity() {
         }
 
 
+        findViewById<TextView>(R.id.tvOlvide).setOnClickListener {
+            startActivity(Intent(this, RecuperarClaveActivity::class.java))
+        }
+
         tvRegister.setOnClickListener {
             val intent = Intent(this, RegisterActivity::class.java)
             startActivity(intent)
