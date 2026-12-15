@@ -105,10 +105,8 @@
     <string name="ocultar_ingresos_y_gastos">Ocultar también ingresos y gastos</string>
     <string name="ocultar_al_abrir">Ocultar el saldo al abrir la app</string>
     <string name="monto_oculto">Monto oculto</string>
-    <string name="cambiar_clave_titulo">Cambia tu contraseña.</string>
-    <string name="cambiar_clave_subtitulo">Escribe tu contraseña actual y elige una nueva.</string>
-    <string name="contrasena_actual">Contraseña actual</string>
-    <string name="hint_contrasena_actual">Tu contraseña de ahora</string>
+    <string name="recuperar_titulo">Recupera tu contraseña.</string>
+    <string name="recuperar_subtitulo">Escribe el correo y el nombre completo con los que te registraste, y elige una contraseña nueva.</string>
     <string name="nueva_contrasena">Nueva contraseña</string>
     <string name="cambiar_contrasena">Cambiar contraseña</string>
     <string name="ingresos_totales">↑ Ingresos totales</string>
@@ -117,7 +115,7 @@
     <string name="mes_siguiente">Mes siguiente</string>
     <string name="leer_terminos">Leer términos y política de privacidad</string>
     <string name="terminos_titulo">Términos y política de privacidad</string>
-    <string name="terminos_texto">Incash es un proyecto académico para organizar tus finanzas personales.\n\n• Tus datos (cuenta y movimientos) se guardan solo en este teléfono. No se envían a ningún servidor ni se comparten con nadie.\n\n• Tu contraseña se guarda cifrada: nadie puede leerla, ni siquiera desde la app.\n\n• Si desinstalas la app o borras sus datos, toda la información se pierde y no se puede recuperar.\n\n• Si olvidas tu contraseña no se puede recuperar: no hay un servidor que confirme que la cuenta es tuya. Puedes cambiarla desde Perfil mientras recuerdes la actual.\n\n• Tu sesión y tus movimientos no se suben a la copia de seguridad en la nube.\n\n• Incash no da asesoría financiera: los resúmenes son solo informativos.</string>
+    <string name="terminos_texto">Incash es un proyecto académico para organizar tus finanzas personales.\n\n• Tus datos (cuenta y movimientos) se guardan solo en este teléfono. No se envían a ningún servidor ni se comparten con nadie.\n\n• Tu contraseña se guarda cifrada: nadie puede leerla, ni siquiera desde la app.\n\n• Si desinstalas la app o borras sus datos, toda la información se pierde y no se puede recuperar.\n\n• Quien conozca tu correo y tu nombre completo puede restablecer tu contraseña desde este teléfono.\n\n• Tu sesión y tus movimientos no se suben a la copia de seguridad en la nube.\n\n• Incash no da asesoría financiera: los resúmenes son solo informativos.</string>
     <string name="entendido">Entendido</string>
 
     <!-- Perfil -->
@@ -138,17 +136,14 @@
     <string name="login_error">No se pudo iniciar sesión, intenta de nuevo</string>
     <string name="bienvenido">¡Bienvenido, %1$s!</string>
     <string name="login_incorrecto">Correo o contraseña incorrectos</string>
-    <string name="olvide_titulo">¿Olvidaste tu contraseña?</string>
-    <string name="olvide_mensaje">Tus datos se guardan solo en este teléfono, así que no hay forma segura de confirmar que la cuenta es tuya para restablecerla.\n\nSi la recuerdas, puedes cambiarla en cualquier momento desde Perfil → Cambiar contraseña.</string>
 
     <string name="creando_cuenta">Creando tu cuenta…</string>
     <string name="registro_error">No se pudo crear la cuenta, intenta de nuevo</string>
     <string name="cuenta_creada">¡Cuenta creada! Ya puedes iniciar sesión</string>
     <string name="correo_repetido">Ese correo ya está registrado</string>
 
-    <string name="clave_actual_incorrecta">La contraseña actual no es correcta</string>
-    <string name="clave_nueva_igual">La contraseña nueva debe ser distinta de la actual</string>
-    <string name="clave_cambiada">Contraseña actualizada</string>
+    <string name="clave_cambiada">Contraseña actualizada. Ya puedes iniciar sesión.</string>
+    <string name="recuperar_no_coincide">El correo y el nombre no coinciden con ninguna cuenta</string>
     <string name="clave_cambio_error">No se pudo cambiar la contraseña, intenta de nuevo</string>
 
     <string name="editar_movimiento">Editar movimiento</string>

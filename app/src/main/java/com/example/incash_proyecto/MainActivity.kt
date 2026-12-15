@@ -7,7 +7,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.db.UsuariosRepo
@@ -59,11 +58,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<TextView>(R.id.tvOlvide).setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.olvide_titulo)
-                .setMessage(R.string.olvide_mensaje)
-                .setPositiveButton(R.string.entendido, null)
-                .show()
+            startActivity(Intent(this, RecuperarClaveActivity::class.java))
         }
 
         tvRegister.setOnClickListener {

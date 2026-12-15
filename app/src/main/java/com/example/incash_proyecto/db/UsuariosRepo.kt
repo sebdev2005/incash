@@ -60,20 +60,16 @@ object UsuariosRepo {
         }
 
     /**
-     * Cambia la contraseña del usuario con sesión iniciada. Pide la contraseña actual,
-     * así nadie que tenga el teléfono desbloqueado puede cambiarla sin conocerla.
-     * Devuelve false si la contraseña actual no es correcta.
+     * "Olvidé mi contraseña": si el correo y el nombre completo coinciden con una cuenta,
+     * le pone la contraseña nueva (con salt nuevo). Devuelve false si no coinciden.
      */
-    suspend fun cambiarClave(context: Context, usuarioId: Long, actual: String, nueva: String): Boolean =
+    suspend fun cambiarClave(context: Context, email: String, nombre: String, nueva: String): Boolean =
         withContext(Dispatchers.IO) {
             val db = AppDb.get(context).writableDatabase
-            val correcta = db.rawQuery(
-                "select pass_hash, salt, iteraciones from usuarios where id = ?", arrayOf(usuarioId.toString())
-            ).use { c ->
-                c.moveToFirst() &&
-                    clavesIguales(hashClave(actual, Base64.getDecoder().decode(c.getString(1)), c.getInt(2)), c.getString(0))
-            }
-            correcta && guardarClave(db, usuarioId, nueva)
+            val id = db.rawQuery("select id, nombre from usuarios where email = ?", arrayOf(email.lowercase())).use { c ->
+                if (c.moveToFirst() && mismoNombre(c.getString(1), nombre)) c.getLong(0) else null
+            } ?: return@withContext false
+            guardarClave(db, id, nueva)
         }
 
     private fun guardarClave(db: SQLiteDatabase, usuarioId: Long, clave: String): Boolean =
@@ -86,6 +82,12 @@ object UsuariosRepo {
         put("salt", Base64.getEncoder().encodeToString(salt))
         put("iteraciones", ITERACIONES_CLAVE)
     }
+}
+
+/** Compara nombres sin importar mayúsculas ni espacios de más ("ana  demo " = "Ana Demo"). */
+fun mismoNombre(a: String, b: String): Boolean {
+    fun normalizar(s: String) = s.trim().split(Regex("\\s+")).joinToString(" ")
+    return normalizar(a).equals(normalizar(b), ignoreCase = true)
 }
 
 /** PBKDF2: la contraseña nunca se guarda en texto plano. */

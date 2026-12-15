@@ -190,17 +190,6 @@ class FlujosUiTest {
     }
 
     @Test
-    fun olvideContrasenaExplicaQueNoSePuedeRecuperar() {
-        ActivityScenario.launch(MainActivity::class.java).use {
-            onView(withId(R.id.tvOlvide)).perform(scrollTo(), click())
-            onView(withText(R.string.olvide_titulo)).check(matches(isDisplayed()))
-            onView(withText(R.string.entendido)).perform(click())
-            onView(withId(R.id.btnLogin)).check(matches(isDisplayed()))
-            assertEquals(usuario.id, runBlocking { UsuariosRepo.login(ctx, correo, clave) }?.id) // nada cambió
-        }
-    }
-
-    @Test
     fun perfilMuestraNombreYCorreo() {
         Sesion.iniciar(ctx, usuario)
         ActivityScenario.launch(DashboardActivity::class.java).use {
@@ -211,13 +200,11 @@ class FlujosUiTest {
     }
 
     @Test
-    fun cambiarContrasenaDesdePerfilConLaActual() {
-        Sesion.iniciar(ctx, usuario)
-        ActivityScenario.launch(DashboardActivity::class.java).use {
-            onView(withId(R.id.navPerfil)).perform(click())
-            onView(withId(R.id.btnCambiarClave)).perform(click())
-            llenarCambioClave(actual = clave)
-            esperar { onView(withId(R.id.btnCambiarClave)).check(matches(isDisplayed())) } // volvió a Perfil
+    fun recuperarContrasenaConCorreoYNombreLaCambia() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.tvOlvide)).perform(scrollTo(), click())
+            llenarRecuperacion(nombre = "prueba ui") // el registro dice "Prueba UI": no importan las mayúsculas
+            esperar { onView(withId(R.id.btnLogin)).check(matches(isDisplayed())) } // volvió al login
 
             assertEquals(usuario.id, runBlocking { UsuariosRepo.login(ctx, correo, "nuevaclave1") }?.id)
             assertEquals(null, runBlocking { UsuariosRepo.login(ctx, correo, clave) })
@@ -225,13 +212,15 @@ class FlujosUiTest {
     }
 
     @Test
-    fun cambiarContrasenaConLaActualIncorrectaNoCambiaNada() {
-        Sesion.iniciar(ctx, usuario)
-        ActivityScenario.launch(CambiarClaveActivity::class.java).use {
-            llenarCambioClave(actual = "noesmiclave")
+    fun recuperarContrasenaConNombreIncorrectoNoCambiaNada() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.tvOlvide)).perform(scrollTo(), click())
+            llenarRecuperacion(nombre = "Otra Persona")
             SystemClock.sleep(1500)
-            onView(withId(R.id.btnCambiar)).check(matches(isDisplayed())) // sigue en la pantalla
+            onView(withId(R.id.btnCambiar)).check(matches(isDisplayed())) // sigue en la pantalla de recuperación
+
             assertEquals(usuario.id, runBlocking { UsuariosRepo.login(ctx, correo, clave) }?.id)
+            pressBackUnconditionally()
         }
     }
 
@@ -308,8 +297,9 @@ class FlujosUiTest {
         }
     }
 
-    private fun llenarCambioClave(actual: String) {
-        onView(withId(R.id.etActual)).perform(scrollTo(), replaceText(actual))
+    private fun llenarRecuperacion(nombre: String) {
+        onView(withId(R.id.etEmail)).perform(scrollTo(), replaceText(correo))
+        onView(withId(R.id.etNombre)).perform(scrollTo(), replaceText(nombre))
         onView(withId(R.id.etNueva)).perform(scrollTo(), replaceText("nuevaclave1"))
         onView(withId(R.id.etConfirmar)).perform(scrollTo(), replaceText("nuevaclave1"))
         closeSoftKeyboard()

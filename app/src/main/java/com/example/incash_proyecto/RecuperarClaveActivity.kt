@@ -1,6 +1,7 @@
 package com.example.incash_proyecto
 
 import android.os.Bundle
+import android.util.Patterns
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -11,24 +12,16 @@ import com.example.incash_proyecto.db.UsuariosRepo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/**
- * Cambiar la contraseña desde Perfil, con la sesión iniciada y pidiendo la contraseña actual.
- * Reemplaza la antigua recuperación por correo + nombre, que dejaba entrar a cualquiera
- * que conociera esos dos datos.
- */
-class CambiarClaveActivity : AppCompatActivity() {
+/** "¿Olvidaste tu contraseña?": con el correo y el nombre completo del registro se pone una contraseña nueva. */
+class RecuperarClaveActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val usuarioId = Sesion.usuarioId(this)
-        if (usuarioId == -1L) { // sin sesión no hay nada que cambiar
-            finish()
-            return
-        }
-        setContentView(R.layout.activity_cambiar_clave)
+        setContentView(R.layout.activity_recuperar_clave)
         findViewById<View>(R.id.btnVolver).setOnClickListener { finish() }
 
-        val etActual = findViewById<EditText>(R.id.etActual)
+        val etEmail = findViewById<EditText>(R.id.etEmail)
+        val etNombre = findViewById<EditText>(R.id.etNombre)
         val etNueva = findViewById<EditText>(R.id.etNueva)
         val etConfirmar = findViewById<EditText>(R.id.etConfirmar)
         val btnCambiar = findViewById<Button>(R.id.btnCambiar)
@@ -39,33 +32,36 @@ class CambiarClaveActivity : AppCompatActivity() {
         }
 
         btnCambiar.setOnClickListener {
-            val actual = etActual.text.toString()
+            val email = etEmail.text.toString().trim()
+            val nombre = etNombre.text.toString().trim()
+            // Las contraseñas no se recortan: los espacios también cuentan.
             val nueva = etNueva.text.toString()
             val confirmar = etConfirmar.text.toString()
 
             when {
-                actual.isEmpty() -> return@setOnClickListener error(R.string.falta_clave, etActual)
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> return@setOnClickListener error(R.string.correo_invalido, etEmail)
+                nombre.isEmpty() -> return@setOnClickListener error(R.string.falta_nombre, etNombre)
                 nueva.length < 8 -> return@setOnClickListener error(R.string.clave_corta, etNueva)
-                nueva == actual -> return@setOnClickListener error(R.string.clave_nueva_igual, etNueva)
                 nueva != confirmar -> return@setOnClickListener error(R.string.claves_no_coinciden, etConfirmar)
             }
 
             btnCambiar.isEnabled = false // evita enviar dos veces
             lifecycleScope.launch {
                 val cambiada = try {
-                    UsuariosRepo.cambiarClave(this@CambiarClaveActivity, usuarioId, actual, nueva)
+                    UsuariosRepo.cambiarClave(this@RecuperarClaveActivity, email, nombre, nueva)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Toast.makeText(this@CambiarClaveActivity, R.string.clave_cambio_error, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@RecuperarClaveActivity, R.string.clave_cambio_error, Toast.LENGTH_LONG).show()
                     btnCambiar.isEnabled = true
                     return@launch
                 }
                 if (cambiada) {
-                    Toast.makeText(this@CambiarClaveActivity, R.string.clave_cambiada, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@RecuperarClaveActivity, R.string.clave_cambiada, Toast.LENGTH_LONG).show()
                     finish()
                 } else {
-                    error(R.string.clave_actual_incorrecta, etActual)
+                    // Mensaje genérico: no revela si el correo existe ni cuál de los dos datos falló.
+                    Toast.makeText(this@RecuperarClaveActivity, R.string.recuperar_no_coincide, Toast.LENGTH_LONG).show()
                     btnCambiar.isEnabled = true
                 }
             }

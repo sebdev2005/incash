@@ -11,7 +11,8 @@ Proyecto académico de Desarrollo de aplicativos móviles.
 - Lista de movimientos con filtro (todos, ingresos, gastos) y paginación ("Ver más").
 - Crear, editar y eliminar movimientos.
 - Preferencias por usuario: tipo, categoría y método de pago por defecto, filtro inicial, movimientos por página y opciones de privacidad (ocultar saldo).
-- Perfil con cambio de contraseña (pide la actual) y cierre de sesión.
+- Recuperación de contraseña con el correo y el nombre completo del registro.
+- Perfil con nombre, correo y cierre de sesión.
 
 ## Requisitos
 
@@ -37,7 +38,7 @@ Desde la raíz del proyecto (en Windows usa `gradlew.bat`):
 app/src/main/java/com/example/incash_proyecto/
 ├── MainActivity.kt            Login
 ├── RegisterActivity.kt        Registro
-├── CambiarClaveActivity.kt    Cambiar contraseña (desde Perfil)
+├── RecuperarClaveActivity.kt  "¿Olvidaste tu contraseña?" (correo + nombre completo)
 ├── DashboardActivity.kt       Contenedor con navegación inferior
 ├── PreferenciasActivity.kt    Pantalla de preferencias
 ├── Preferencias.kt            Preferencias por usuario (SharedPreferences)
@@ -51,7 +52,7 @@ app/src/main/java/com/example/incash_proyecto/
 
 - La base `incash.db` vive en el almacenamiento privado de la app.
 - La app no hace copia de seguridad en la nube (`allowBackup="false"`). Al pasar a un teléfono nuevo con la transferencia de Android se copian los movimientos y las preferencias, pero no la sesión: hay que volver a iniciar sesión.
-- No existe "recuperar contraseña": sin servidor no hay manera segura de comprobar quién es el dueño de la cuenta. La contraseña se puede cambiar desde Perfil sabiendo la actual.
+- "¿Olvidaste tu contraseña?" pide el correo y el nombre completo del registro. Ojo: quien conozca esos dos datos y tenga el teléfono puede cambiar la contraseña.
 
 ## Cambios en la base de datos
 

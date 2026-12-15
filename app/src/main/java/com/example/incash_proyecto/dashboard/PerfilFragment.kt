@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import com.example.incash_proyecto.CambiarClaveActivity
 import com.example.incash_proyecto.PreferenciasActivity
 import com.example.incash_proyecto.R
 import com.example.incash_proyecto.Sesion
@@ -25,9 +24,6 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
 
         view.findViewById<View>(R.id.btnPreferencias).setOnClickListener {
             startActivity(Intent(ctx, PreferenciasActivity::class.java))
-        }
-        view.findViewById<View>(R.id.btnCambiarClave).setOnClickListener {
-            startActivity(Intent(ctx, CambiarClaveActivity::class.java))
         }
         view.findViewById<View>(R.id.btnCerrarSesion).setOnClickListener { Sesion.confirmarCerrar(requireActivity()) }
         // Igual que el botón atrás del teléfono: el Dashboard vuelve a la pestaña Inicio.

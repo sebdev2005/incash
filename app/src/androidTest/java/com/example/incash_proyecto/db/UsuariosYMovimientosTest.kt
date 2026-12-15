@@ -82,12 +82,12 @@ class UsuariosYMovimientosTest {
     }
 
     @Test
-    fun cambiarClavePideLaActual() = runBlocking {
-        val a = UsuariosRepo.registrar(ctx, "A", correoA, "clave1234")!!
-        assertFalse(UsuariosRepo.cambiarClave(ctx, a.id, "equivocada", "nuevaclave1"))
+    fun recuperarClaveConCorreoYNombre() = runBlocking {
+        val a = UsuariosRepo.registrar(ctx, "Ana Demo", correoA, "clave1234")!!
+        assertFalse(UsuariosRepo.cambiarClave(ctx, correoA, "Otra Persona", "nuevaclave1"))
         assertEquals(a.id, UsuariosRepo.login(ctx, correoA, "clave1234")?.id) // no cambió
 
-        assertTrue(UsuariosRepo.cambiarClave(ctx, a.id, "clave1234", "nuevaclave1"))
+        assertTrue(UsuariosRepo.cambiarClave(ctx, correoA, "  ana   DEMO ", "nuevaclave1"))
         assertNull(UsuariosRepo.login(ctx, correoA, "clave1234"))
         assertEquals(a.id, UsuariosRepo.login(ctx, correoA, "nuevaclave1")?.id)
     }
