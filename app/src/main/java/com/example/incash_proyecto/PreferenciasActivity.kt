@@ -92,9 +92,18 @@ class PreferenciasActivity : AppCompatActivity() {
     private fun configurarSpinner(id: Int, opciones: Array<String>, actual: String?, alElegir: (String) -> Unit) {
         val sp = findViewById<Spinner>(id)
         sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, opciones)
-        sp.setSelection(opciones.indexOf(actual).coerceAtLeast(0))
+        val inicial = opciones.indexOf(actual).coerceAtLeast(0)
+        sp.setSelection(inicial, false)
         sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            // Android llama a onItemSelected una vez al mostrar el Spinner, sin que el usuario
+            // haya tocado nada. Esa primera llamada se ignora para no guardar una preferencia no elegida.
+            private var primeraLlamada = true
+
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, itemId: Long) {
+                if (primeraLlamada) {
+                    primeraLlamada = false
+                    if (position == inicial) return
+                }
                 alElegir(opciones[position])
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}

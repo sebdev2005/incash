@@ -20,6 +20,8 @@
         android:orientation="vertical"
         android:padding="22dp">
         <TextView style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nombre" />
+        <TextView android:id="@+id/tvNombre" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
+        <TextView android:id="@+id/tvEtiquetaEmail" style="@style/Inc.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/correo" />
         <TextView android:id="@+id/tvEmail" style="@style/Inc.BodySemi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
     </LinearLayout>
 
@@ -36,6 +38,20 @@
         android:focusable="true"
         android:gravity="center"
         android:text="@string/preferencias" />
+
+    <TextView
+        android:id="@+id/btnCambiarClave"
+        style="@style/Inc.BodySemi"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_card"
+        android:elevation="2dp"
+        android:foreground="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:text="@string/cambiar_contrasena" />
 
     <TextView
         android:id="@+id/btnCerrarSesion"

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "¿Olvidaste tu contraseña?": mismo estilo que el login. -->
+<!-- Cambiar contraseña (desde Perfil): mismo estilo que el login. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:accessibilityHeading="true"
-            android:text="@string/recuperar_titulo"
+            android:text="@string/cambiar_clave_titulo"
             android:textColor="#14284B"
             android:textSize="32sp"
             android:textStyle="bold" />
@@ -33,25 +33,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="32dp"
-            android:text="@string/recuperar_subtitulo"
+            android:text="@string/cambiar_clave_subtitulo"
             android:textColor="#5F6368"
             android:textSize="16sp" />
 
-        <TextView style="@style/Inc.Etiqueta" android:text="@string/label_email" />
+        <TextView style="@style/Inc.Etiqueta" android:text="@string/contrasena_actual" />
         <EditText
-            android:id="@+id/etEmail"
+            android:id="@+id/etActual"
             style="@style/Inc.Campo"
-            android:autofillHints="emailAddress"
-            android:hint="@string/hint_email"
-            android:inputType="textEmailAddress" />
-
-        <TextView style="@style/Inc.Etiqueta" android:text="@string/label_full_name" />
-        <EditText
-            android:id="@+id/etNombre"
-            style="@style/Inc.Campo"
-            android:autofillHints="name"
-            android:hint="@string/hint_full_name"
-            android:inputType="textPersonName|textCapWords" />
+            android:autofillHints="password"
+            android:hint="@string/hint_contrasena_actual"
+            android:inputType="textPassword" />
 
         <TextView style="@style/Inc.Etiqueta" android:text="@string/nueva_contrasena" />
         <EditText

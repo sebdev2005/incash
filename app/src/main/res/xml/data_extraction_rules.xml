@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android 12+ (API 31+). La app tiene allowBackup="false", así que no se hace copia en la nube.
+   Lo único que se permite es pasar los datos al cambiar de teléfono (cable o Wi-Fi directo):
+   la base de datos y las preferencias, pero nunca la sesión, para que el teléfono nuevo
+   pida iniciar sesión otra vez.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="database" path="incash.db" />
+        <include domain="sharedpref" path="preferencias.xml" />
     </device-transfer>
-    -->
 </data-extraction-rules>

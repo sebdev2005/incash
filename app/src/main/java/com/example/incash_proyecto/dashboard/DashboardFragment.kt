@@ -27,7 +27,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -44,7 +43,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        view.findViewById<TextView>(R.id.tvSaludo).text = "Hola, ${Sesion.nombre(requireContext())}"
+        view.findViewById<TextView>(R.id.tvSaludo).text = getString(R.string.saludo, Sesion.nombre(requireContext()))
         savedInstanceState?.getString(KEY_MES)?.let { mes = YearMonth.parse(it) }
         pintarMes(view)
         // Flechas del resumen mensual: se puede ir hacia atrás, pero no más allá del mes actual.
@@ -117,30 +116,28 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun cargarDatos() {
         val ctx = requireContext()
+        val usuarioId = Sesion.usuarioId(ctx)
         val inicioMes = mes.atDay(1)
         val finMes = mes.plusMonths(1).atDay(1) // sin incluir
         carga?.cancel() // si se cambia de mes rápido, una carga vieja no pisa la nueva
         carga = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val datos = coroutineScope {
-                    val total = async { MovimientosRepo.totalesDesde(ctx, LocalDate.of(2000, 1, 1)) }
-                    val delMes = async { MovimientosRepo.totalesDesde(ctx, inicioMes, finMes) }
-                    val recientes = async { MovimientosRepo.listar(ctx, null, 4) }
-                    val gastos = async { MovimientosRepo.listar(ctx, "gasto", null) }
+                    // Saldo con toda la historia; el resto, solo del mes elegido (filtrado en SQL).
+                    val total = async { MovimientosRepo.totales(ctx, usuarioId) }
+                    val delMes = async { MovimientosRepo.totales(ctx, usuarioId, inicioMes, finMes) }
+                    val recientes = async { MovimientosRepo.listar(ctx, usuarioId, limite = 4) }
+                    val gastos = async { MovimientosRepo.listar(ctx, usuarioId, "gasto", desde = inicioMes, hasta = finMes) }
                     val t = total.await()
                     val m = delMes.await()
-                    Datos(
-                        t.first, t.second, m.first, m.second,
-                        recientes.await(),
-                        gastos.await().filter { !it.fecha.isBefore(inicioMes) && it.fecha.isBefore(finMes) }
-                    )
+                    Datos(t.first, t.second, m.first, m.second, recientes.await(), gastos.await())
                 }
                 pintar(datos)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
                 Log.e("DASHBOARD", "Error cargando datos", e)
-                context?.let { Toast.makeText(it, "No se pudieron cargar los datos", Toast.LENGTH_LONG).show() }
+                context?.let { Toast.makeText(it, R.string.datos_error, Toast.LENGTH_LONG).show() }
             }
         }
     }
@@ -173,7 +170,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         val llCategorias = v.findViewById<LinearLayout>(R.id.llCategorias)
         llCategorias.removeAllViews()
-        if (top.isEmpty()) llCategorias.addView(textoVacio("Sin gastos en este mes"))
+        if (top.isEmpty()) llCategorias.addView(textoVacio(getString(R.string.sin_gastos_mes)))
         top.forEachIndexed { i, (categoria, monto) ->
             val fila = LayoutInflater.from(ctx).inflate(R.layout.item_categoria, llCategorias, false)
             fila.findViewById<TextView>(R.id.tvIcono).text = emojiCategoria(categoria)
@@ -186,12 +183,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         // Últimos movimientos
         val llUltimos = v.findViewById<LinearLayout>(R.id.llUltimos)
         llUltimos.removeAllViews()
-        if (d.recientes.isEmpty()) llUltimos.addView(textoVacio("Aún no tienes movimientos"))
+        if (d.recientes.isEmpty()) llUltimos.addView(textoVacio(getString(R.string.aun_no_tienes_movimientos)))
         d.recientes.forEachIndexed { i, m ->
             val fila = LayoutInflater.from(ctx).inflate(R.layout.item_movimiento_reciente, llUltimos, false)
             fila.findViewById<TextView>(R.id.tvIcono).text = emojiCategoria(m.categoria)
             fila.findViewById<TextView>(R.id.tvNombre).text = m.descripcion.ifBlank { m.categoria }
-            fila.findViewById<TextView>(R.id.tvTipo).text = if (m.esIngreso) "Ingreso" else "Gasto"
+            fila.findViewById<TextView>(R.id.tvTipo).text = getString(if (m.esIngreso) R.string.ingreso else R.string.gasto)
             fila.findViewById<TextView>(R.id.tvMonto).apply {
                 monto((if (m.esIngreso) "+" else "-") + formatoCop(m.monto), ocultarResto)
                 setTextColor(ContextCompat.getColor(ctx, if (m.esIngreso) R.color.inc_blue else R.color.inc_navy))

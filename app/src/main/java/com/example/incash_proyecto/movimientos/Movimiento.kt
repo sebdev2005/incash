@@ -46,6 +46,20 @@ fun formatoMiles(monto: Long): String = String.format(Locale.GERMANY, "%,d", mon
 /** Lee un monto escrito con puntos de miles ("1.500.000" -> 1500000); null si no hay dígitos. */
 fun montoDesdeTexto(texto: CharSequence): Long? = texto.filter(Char::isDigit).toString().toLongOrNull()
 
+/**
+ * Posición del cursor en [texto] para que queden [digitosALaDerecha] dígitos después de él.
+ * Sirve para no mandar el cursor al final al reformatear "1500" como "1.500".
+ */
+fun posicionCursor(texto: String, digitosALaDerecha: Int): Int {
+    var restantes = digitosALaDerecha
+    var i = texto.length
+    while (i > 0 && restantes > 0) {
+        i--
+        if (texto[i].isDigit()) restantes--
+    }
+    return i
+}
+
 fun emojiCategoria(categoria: String) = when (categoria) {
     "Alimentación" -> "🍔"
     "Transporte" -> "🚌"

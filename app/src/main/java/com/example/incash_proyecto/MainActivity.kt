@@ -7,9 +7,11 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.db.UsuariosRepo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -31,35 +33,23 @@ class MainActivity : AppCompatActivity() {
         val btnLogin = findViewById<Button>(R.id.btnLogin)
         val tvRegister = findViewById<TextView>(R.id.tvRegister)
 
+        fun error(mensaje: Int, campo: EditText) {
+            Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+            campo.requestFocus()
+        }
+
         btnLogin.setOnClickListener {
             val email = etEmail.text.toString().trim()
-            val password = etPassword.text.toString().trim()
+            // La contraseña no se recorta: los espacios también cuentan.
+            val password = etPassword.text.toString()
 
-            if (email.isEmpty()) {
-                Toast.makeText(this, "Por favor, ingresa tu correo", Toast.LENGTH_SHORT).show()
-                etEmail.requestFocus()
-                return@setOnClickListener
+            when {
+                email.isEmpty() -> return@setOnClickListener error(R.string.falta_correo, etEmail)
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> return@setOnClickListener error(R.string.correo_invalido, etEmail)
+                password.isEmpty() -> return@setOnClickListener error(R.string.falta_clave, etPassword)
             }
 
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Ingresa un correo electrónico válido", Toast.LENGTH_SHORT).show()
-                etEmail.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (password.isEmpty()) {
-                Toast.makeText(this, "Por favor, ingresa tu contraseña", Toast.LENGTH_SHORT).show()
-                etPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (password.length < 8) {
-                Toast.makeText(this, "La contraseña debe tener al menos 8 caracteres", Toast.LENGTH_SHORT).show()
-                etPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            Toast.makeText(this, "Verificando credenciales...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.verificando_credenciales, Toast.LENGTH_SHORT).show()
             btnLogin.isEnabled = false
 
             lifecycleScope.launch {
@@ -68,35 +58,36 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-
         findViewById<TextView>(R.id.tvOlvide).setOnClickListener {
-            startActivity(Intent(this, RecuperarClaveActivity::class.java))
+            AlertDialog.Builder(this)
+                .setTitle(R.string.olvide_titulo)
+                .setMessage(R.string.olvide_mensaje)
+                .setPositiveButton(R.string.entendido, null)
+                .show()
         }
 
         tvRegister.setOnClickListener {
-            val intent = Intent(this, RegisterActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
     }
 
     private suspend fun realizarLogin(email: String, pass: String) {
         val usuario = try {
             UsuariosRepo.login(this, email, pass)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Toast.makeText(this, "No se pudo iniciar sesión, intenta de nuevo", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.login_error, Toast.LENGTH_LONG).show()
             return
         }
 
         if (usuario != null) {
             Sesion.iniciar(this, usuario)
-            Toast.makeText(this@MainActivity, "¡Bienvenido, ${usuario.nombre}!", Toast.LENGTH_SHORT).show()
-
-            val intent = Intent(this@MainActivity, DashboardActivity::class.java)
-            startActivity(intent)
-
+            Toast.makeText(this, getString(R.string.bienvenido, usuario.nombre), Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, DashboardActivity::class.java))
             finish()
         } else {
-            Toast.makeText(this@MainActivity, "Correo o contraseña incorrectos", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.login_incorrecto, Toast.LENGTH_LONG).show()
         }
     }
 }
