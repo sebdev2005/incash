@@ -3,14 +3,17 @@ package com.example.incash_proyecto
 import android.os.Bundle
 import android.text.Html
 import android.util.Patterns
+import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.db.UsuariosRepo
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
@@ -18,7 +21,7 @@ class RegisterActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
-        findViewById<android.view.View>(R.id.btnVolver).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnVolver).setOnClickListener { finish() }
 
         val etFullName = findViewById<EditText>(R.id.etFullName)
         val etEmail = findViewById<EditText>(R.id.etEmail)
@@ -29,101 +32,69 @@ class RegisterActivity : AppCompatActivity() {
         val btnRegister = findViewById<Button>(R.id.btnRegister)
         val tvLogin = findViewById<TextView>(R.id.tvLogin)
 
-        // Formato para los términos con negrita
-        val termsText = "Acepto los <b>Términos y condiciones</b> y la <b>Política de privacidad</b>"
-        tvTerms.text = Html.fromHtml(termsText, Html.FROM_HTML_MODE_LEGACY)
+        // Términos con negrita
+        tvTerms.text = Html.fromHtml(getString(R.string.terminos_aceptar_html), Html.FROM_HTML_MODE_LEGACY)
 
         // Tocar sobre el texto de los términos también marca/desmarca el checkbox
         tvTerms.setOnClickListener {
             cbTerms.isChecked = !cbTerms.isChecked
         }
 
+        fun error(mensaje: Int, campo: View?) {
+            Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+            campo?.requestFocus()
+        }
+
         btnRegister.setOnClickListener {
             val fullName = etFullName.text.toString().trim()
             val email = etEmail.text.toString().trim()
-            val password = etPassword.text.toString().trim()
-            val confirmPassword = etConfirmPassword.text.toString().trim()
+            // Las contraseñas no se recortan: los espacios también cuentan.
+            val password = etPassword.text.toString()
+            val confirmPassword = etConfirmPassword.text.toString()
 
-            if (fullName.isEmpty()) {
-                Toast.makeText(this, "Por favor, ingresa tu nombre completo", Toast.LENGTH_SHORT).show()
-                etFullName.requestFocus()
-                return@setOnClickListener
+            when {
+                fullName.isEmpty() -> return@setOnClickListener error(R.string.falta_nombre, etFullName)
+                email.isEmpty() -> return@setOnClickListener error(R.string.falta_correo, etEmail)
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> return@setOnClickListener error(R.string.correo_invalido, etEmail)
+                password.isEmpty() -> return@setOnClickListener error(R.string.falta_clave, etPassword)
+                password.length < 8 -> return@setOnClickListener error(R.string.clave_corta, etPassword)
+                confirmPassword.isEmpty() -> return@setOnClickListener error(R.string.falta_confirmar, etConfirmPassword)
+                password != confirmPassword -> return@setOnClickListener error(R.string.claves_no_coinciden, etConfirmPassword)
+                !cbTerms.isChecked -> return@setOnClickListener error(R.string.falta_aceptar_terminos, null)
             }
 
-            if (email.isEmpty()) {
-                Toast.makeText(this, "Por favor, ingresa tu correo electrónico", Toast.LENGTH_SHORT).show()
-                etEmail.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                Toast.makeText(this, "Ingresa un correo electrónico válido", Toast.LENGTH_SHORT).show()
-                etEmail.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (password.isEmpty()) {
-                Toast.makeText(this, "Por favor, ingresa tu contraseña", Toast.LENGTH_SHORT).show()
-                etPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (password.length < 8) {
-                Toast.makeText(this, "La contraseña debe tener al menos 8 caracteres", Toast.LENGTH_SHORT).show()
-                etPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (confirmPassword.isEmpty()) {
-                Toast.makeText(this, "Por favor, confirma tu contraseña", Toast.LENGTH_SHORT).show()
-                etConfirmPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (password != confirmPassword) {
-                Toast.makeText(this, "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
-                etConfirmPassword.requestFocus()
-                return@setOnClickListener
-            }
-
-            if (!cbTerms.isChecked) {
-                Toast.makeText(this, "Debes aceptar los Términos y la Política de privacidad", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            Toast.makeText(this, "Creando tu cuenta...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.creando_cuenta, Toast.LENGTH_SHORT).show()
             btnRegister.isEnabled = false
 
             lifecycleScope.launch {
                 val usuario = try {
                     UsuariosRepo.registrar(this@RegisterActivity, fullName, email, password)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
-                    Toast.makeText(this@RegisterActivity, "No se pudo crear la cuenta, intenta de nuevo", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@RegisterActivity, R.string.registro_error, Toast.LENGTH_LONG).show()
                     btnRegister.isEnabled = true
                     return@launch
                 }
                 btnRegister.isEnabled = true
 
                 if (usuario != null) {
-                    Toast.makeText(this@RegisterActivity, "¡Cuenta creada! Ya puedes iniciar sesión", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@RegisterActivity, R.string.cuenta_creada, Toast.LENGTH_SHORT).show()
                     finish()
                 } else {
-                    Toast.makeText(this@RegisterActivity, "Ese correo ya está registrado", Toast.LENGTH_LONG).show()
-                    etEmail.requestFocus()
+                    error(R.string.correo_repetido, etEmail)
                 }
             }
         }
 
         findViewById<TextView>(R.id.tvVerTerminos).setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(this)
+            AlertDialog.Builder(this)
                 .setTitle(R.string.terminos_titulo)
                 .setMessage(R.string.terminos_texto)
                 .setPositiveButton(R.string.entendido, null)
                 .show()
         }
 
-        tvLogin.setOnClickListener {
-            finish()
-        }
+        tvLogin.setOnClickListener { finish() }
     }
 }

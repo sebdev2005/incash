@@ -58,4 +58,16 @@ class MovimientoTest {
         assertEquals("Ayer", etiquetaFecha(hoy.minusDays(1), hoy))
         assertEquals("1 de noviembre de 2026", etiquetaFecha(hoy.minusDays(2), hoy))
     }
+
+    @Test
+    fun cursorConservaSuLugarAlReformatear() {
+        // "1500|0" -> "15.000" con 1 dígito a la derecha: cursor antes del último 0.
+        assertEquals(5, posicionCursor("15.000", 1))
+        // Sin dígitos a la derecha: al final.
+        assertEquals(6, posicionCursor("15.000", 0))
+        // "|15000": todos los dígitos a la derecha, cursor al inicio.
+        assertEquals(0, posicionCursor("15.000", 5))
+        // Tres dígitos a la derecha en "1.500": justo después del punto.
+        assertEquals(2, posicionCursor("1.500", 3))
+    }
 }

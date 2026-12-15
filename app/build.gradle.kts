@@ -9,7 +9,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.incash_proyecto"
+        // Google Play no acepta paquetes "com.example". El namespace (paquete del código) no cambia.
+        applicationId = "com.sebdev.incash"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -38,9 +39,11 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.0")
 }

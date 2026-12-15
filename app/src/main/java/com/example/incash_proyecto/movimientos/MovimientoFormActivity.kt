@@ -17,7 +17,9 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
+import com.example.incash_proyecto.Sesion
 import android.widget.RadioGroup
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -25,6 +27,7 @@ class MovimientoFormActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA = "movimiento"
+        private const val KEY_FECHA = "fecha"
     }
 
     private var fecha: LocalDate = LocalDate.now()
@@ -32,8 +35,9 @@ class MovimientoFormActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_movimiento_form)
-        findViewById<android.view.View>(R.id.btnVolver).setOnClickListener { finish() }
+        findViewById<View>(R.id.btnVolver).setOnClickListener { finish() }
 
+        val usuarioId = Sesion.usuarioId(this)
         val existente = IntentCompat.getSerializableExtra(intent, EXTRA, Movimiento::class.java)
 
         val rgTipo = findViewById<RadioGroup>(R.id.rgTipo)
@@ -46,12 +50,14 @@ class MovimientoFormActivity : AppCompatActivity() {
         val btnEliminar = findViewById<Button>(R.id.btnEliminar)
 
         // Pone los puntos de miles mientras se escribe: 100000 -> 100.000.
-        // shortcut: el cursor siempre vuelve al final; si se necesita editar en medio del número, conservar su posición.
+        // El cursor queda delante de los mismos dígitos, así se puede corregir en medio del número.
         etMonto.doAfterTextChanged { texto ->
-            val formateado = montoDesdeTexto(texto ?: "")?.let(::formatoMiles) ?: ""
-            if (formateado != texto.toString()) {
+            val actual = texto?.toString() ?: ""
+            val formateado = montoDesdeTexto(actual)?.let(::formatoMiles) ?: ""
+            if (formateado != actual) {
+                val digitosALaDerecha = actual.substring(etMonto.selectionEnd.coerceIn(0, actual.length)).count(Char::isDigit)
                 etMonto.setText(formateado)
-                etMonto.setSelection(formateado.length)
+                etMonto.setSelection(posicionCursor(formateado, digitosALaDerecha))
             }
         }
 
@@ -70,7 +76,7 @@ class MovimientoFormActivity : AppCompatActivity() {
         fun tipoMarcado() = if (rgTipo.checkedRadioButtonId == R.id.rbIngreso) "ingreso" else "gasto"
 
         if (existente != null) {
-            findViewById<TextView>(R.id.tvTituloForm).text = "Editar movimiento"
+            findViewById<TextView>(R.id.tvTituloForm).setText(R.string.editar_movimiento)
             rgTipo.check(if (existente.esIngreso) R.id.rbIngreso else R.id.rbGasto)
             etMonto.setText(formatoMiles(existente.monto))
             etDescripcion.setText(existente.descripcion)
@@ -92,11 +98,15 @@ class MovimientoFormActivity : AppCompatActivity() {
             ponerCategorias(tipo, if (actual in categoriasPara(tipo)) actual else Preferencias.categoriaPorDefecto(this))
         }
 
+        // La fecha elegida se conserva al rotar la pantalla.
+        savedInstanceState?.getString(KEY_FECHA)?.let { fecha = LocalDate.parse(it) }
         tvFecha.text = etiquetaFecha(fecha)
         tvFecha.setOnClickListener {
             DatePickerDialog(this, { _, y, m, d ->
                 fecha = LocalDate.of(y, m + 1, d)
-                tvFecha.text = etiquetaFecha(fecha)
+                // La fecha elegida se conserva al rotar la pantalla.
+        savedInstanceState?.getString(KEY_FECHA)?.let { fecha = LocalDate.parse(it) }
+        tvFecha.text = etiquetaFecha(fecha)
             }, fecha.year, fecha.monthValue - 1, fecha.dayOfMonth).apply {
                 datePicker.maxDate = System.currentTimeMillis() // no se registran movimientos en el futuro
             }.show()
@@ -106,51 +116,59 @@ class MovimientoFormActivity : AppCompatActivity() {
             val monto = montoDesdeTexto(etMonto.text)
             val descripcion = etDescripcion.text.toString().trim()
             if (monto == null || monto <= 0) {
-                Toast.makeText(this, "Ingresa un monto mayor a 0", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.monto_invalido, Toast.LENGTH_SHORT).show()
                 etMonto.requestFocus()
                 return@setOnClickListener
             }
             if (descripcion.isEmpty()) {
-                Toast.makeText(this, "Ingresa una descripción", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.falta_descripcion, Toast.LENGTH_SHORT).show()
                 etDescripcion.requestFocus()
                 return@setOnClickListener
             }
             val mov = Movimiento(
                 id = existente?.id,
-                tipo = if (rgTipo.checkedRadioButtonId == R.id.rbIngreso) "ingreso" else "gasto",
+                tipo = tipoMarcado(),
                 monto = monto,
                 categoria = spCategoria.selectedItem as String,
                 metodoPago = spMetodo.selectedItem as String,
                 descripcion = descripcion,
                 fecha = fecha
             )
-            ejecutar(btnGuardar, if (existente == null) "Movimiento creado" else "Movimiento actualizado") {
-                MovimientosRepo.guardar(this, mov)
+            ejecutar(btnGuardar, if (existente == null) R.string.movimiento_creado else R.string.movimiento_actualizado) {
+                MovimientosRepo.guardar(this, usuarioId, mov)
             }
         }
 
         btnEliminar.setOnClickListener {
             AlertDialog.Builder(this)
-                .setTitle("Eliminar movimiento")
-                .setMessage("¿Seguro que quieres eliminar este movimiento?")
-                .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Eliminar") { _, _ ->
-                    ejecutar(btnEliminar, "Movimiento eliminado") { MovimientosRepo.eliminar(this, existente!!.id!!) }
+                .setTitle(R.string.eliminar_movimiento)
+                .setMessage(R.string.eliminar_movimiento_pregunta)
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.eliminar) { _, _ ->
+                    val id = existente?.id ?: return@setPositiveButton
+                    ejecutar(btnEliminar, R.string.movimiento_eliminado) { MovimientosRepo.eliminar(this, usuarioId, id) }
                 }
                 .show()
         }
     }
 
-    private fun ejecutar(boton: Button, exito: String, accion: suspend () -> Unit) {
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_FECHA, fecha.toString())
+    }
+
+    private fun ejecutar(boton: Button, exito: Int, accion: suspend () -> Unit) {
         boton.isEnabled = false // evita guardar dos veces
         lifecycleScope.launch {
             try {
                 accion()
                 Toast.makeText(this@MovimientoFormActivity, exito, Toast.LENGTH_SHORT).show()
                 finish()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e("MOVIMIENTOS", "Error guardando", e)
-                Toast.makeText(this@MovimientoFormActivity, "No se pudo completar, revisa tu conexión", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@MovimientoFormActivity, R.string.accion_error, Toast.LENGTH_LONG).show()
                 boton.isEnabled = true
             }
         }

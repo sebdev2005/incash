@@ -13,6 +13,8 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
+import androidx.test.espresso.matcher.ViewMatchers.Visibility
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withSpinnerText
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -61,6 +63,7 @@ class FlujosUiTest {
         sesion.edit().clear().apply {
             sesionPrevia["usuario_id"]?.let { putLong("usuario_id", it as Long) }
             sesionPrevia["nombre"]?.let { putString("nombre", it as String) }
+            sesionPrevia["email"]?.let { putString("email", it as String) }
         }.commit()
     }
 
@@ -105,7 +108,7 @@ class FlujosUiTest {
             onView(withId(R.id.btnGuardar)).perform(scrollTo(), click())
 
             esperar { onView(withText(descripcion)).check(matches(isDisplayed())) }
-            assertEquals(1, runBlocking { MovimientosRepo.listar(ctx, null, null) }.size)
+            assertEquals(1, runBlocking { MovimientosRepo.listar(ctx, usuario.id) }.size)
         }
     }
 
@@ -119,7 +122,7 @@ class FlujosUiTest {
 
             SystemClock.sleep(500)
             onView(withId(R.id.btnGuardar)).check(matches(isDisplayed())) // el formulario sigue abierto
-            assertEquals(0, runBlocking { MovimientosRepo.listar(ctx, null, null) }.size)
+            assertEquals(0, runBlocking { MovimientosRepo.listar(ctx, usuario.id) }.size)
         }
     }
 
@@ -189,6 +192,16 @@ class FlujosUiTest {
     }
 
     @Test
+    fun perfilMuestraNombreYCorreo() {
+        Sesion.iniciar(ctx, usuario)
+        ActivityScenario.launch(DashboardActivity::class.java).use {
+            onView(withId(R.id.navPerfil)).perform(click())
+            onView(withId(R.id.tvNombre)).check(matches(withText("Prueba UI")))
+            onView(withId(R.id.tvEmail)).check(matches(withText(correo)))
+        }
+    }
+
+    @Test
     fun recuperarContrasenaConCorreoYNombreLaCambia() {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.tvOlvide)).perform(scrollTo(), click())
@@ -213,8 +226,22 @@ class FlujosUiTest {
         }
     }
 
+    @Test
+    fun verMasCargaLaSiguientePagina() {
+        Sesion.iniciar(ctx, usuario)
+        Preferencias.setPorPagina(ctx, 10)
+        repeat(12) { guardarGasto("Gasto $it", 1_000, "Otros") }
+        ActivityScenario.launch(MovimientosActivity::class.java).use {
+            // El botón queda al final de la lista (puede estar fuera de la pantalla): se revisa su visibilidad, no si se ve.
+            esperar { onView(withId(R.id.tvVerMas)).check(matches(withEffectiveVisibility(Visibility.VISIBLE))) } // 10 de 12: hay más
+            onView(withId(R.id.tvVerMas)).perform(scrollTo(), click())
+            esperar { onView(withId(R.id.tvVerMas)).check(matches(withEffectiveVisibility(Visibility.GONE))) } // ya se ven los 12
+            onView(withText("Gasto 0")).perform(scrollTo()).check(matches(isDisplayed())) // el más viejo
+        }
+    }
+
     private fun guardarGasto(descripcion: String, monto: Long, categoria: String, fecha: LocalDate = LocalDate.now()) =
-        runBlocking { MovimientosRepo.guardar(ctx, Movimiento(null, "gasto", monto, categoria, "Efectivo", descripcion, fecha)) }
+        runBlocking { MovimientosRepo.guardar(ctx, usuario.id, Movimiento(null, "gasto", monto, categoria, "Efectivo", descripcion, fecha)) }
 
     @Test
     fun inicioPermiteVerElMesAnterior() {

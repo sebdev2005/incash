@@ -6,18 +6,28 @@ import android.content.Intent
 import androidx.appcompat.app.AlertDialog
 import com.example.incash_proyecto.db.Usuario
 
-/** Sesión del usuario guardada en SharedPreferences: se recuerda al cerrar la app. */
+/**
+ * Sesión del usuario guardada en SharedPreferences ("sesion.xml"): se recuerda al cerrar la app.
+ * Este archivo está excluido de los respaldos (ver res/xml), así una copia restaurada
+ * en otro teléfono no queda con la sesión abierta.
+ */
 object Sesion {
     private fun prefs(context: Context) = context.getSharedPreferences("sesion", Context.MODE_PRIVATE)
 
     fun iniciar(context: Context, usuario: Usuario) {
-        prefs(context).edit().putLong("usuario_id", usuario.id).putString("nombre", usuario.nombre).apply()
+        prefs(context).edit()
+            .putLong("usuario_id", usuario.id)
+            .putString("nombre", usuario.nombre)
+            .putString("email", usuario.email)
+            .apply()
     }
 
     /** -1 si no hay sesión. */
     fun usuarioId(context: Context): Long = prefs(context).getLong("usuario_id", -1)
 
     fun nombre(context: Context): String = prefs(context).getString("nombre", "") ?: ""
+
+    fun email(context: Context): String = prefs(context).getString("email", "") ?: ""
 
     /** Pregunta antes de cerrar sesión; usarlo desde los botones de "Cerrar sesión". */
     fun confirmarCerrar(activity: Activity) {

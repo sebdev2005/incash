@@ -31,4 +31,18 @@ class ClaveTest {
     fun saltDistintoCambiaElHash() {
         assertNotEquals(hashClave("12345678", ByteArray(16)), hashClave("12345678", ByteArray(16) { 1 }))
     }
+
+    @Test
+    fun iteracionesDistintasCambianElHash() {
+        // Las cuentas viejas (10.000 iteraciones) no deben validar con el hash nuevo ni al revés.
+        val salt = ByteArray(16) { it.toByte() }
+        assertNotEquals(hashClave("12345678", salt, AppDb.ITERACIONES_V1), hashClave("12345678", salt))
+        assertTrue(ITERACIONES_CLAVE > AppDb.ITERACIONES_V1)
+    }
+
+    @Test
+    fun espaciosEnLaClaveCuentan() {
+        val salt = ByteArray(16) { it.toByte() }
+        assertNotEquals(hashClave("12345678", salt), hashClave("12345678 ", salt))
+    }
 }

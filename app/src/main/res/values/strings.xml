@@ -115,6 +115,49 @@
     <string name="mes_siguiente">Mes siguiente</string>
     <string name="leer_terminos">Leer términos y política de privacidad</string>
     <string name="terminos_titulo">Términos y política de privacidad</string>
-    <string name="terminos_texto">Incash es un proyecto académico para organizar tus finanzas personales.\n\n• Tus datos (cuenta y movimientos) se guardan solo en este teléfono. No se envían a ningún servidor ni se comparten con nadie.\n\n• Tu contraseña se guarda cifrada: nadie puede leerla, ni siquiera desde la app.\n\n• Si desinstalas la app o borras sus datos, toda la información se pierde y no se puede recuperar.\n\n• Quien conozca tu correo y tu nombre completo puede restablecer tu contraseña desde este teléfono.\n\n• Incash no da asesoría financiera: los resúmenes son solo informativos.</string>
+    <string name="terminos_texto">Incash es un proyecto académico para organizar tus finanzas personales.\n\n• Tus datos (cuenta y movimientos) se guardan solo en este teléfono. No se envían a ningún servidor ni se comparten con nadie.\n\n• Tu contraseña se guarda cifrada: nadie puede leerla, ni siquiera desde la app.\n\n• Si desinstalas la app o borras sus datos, toda la información se pierde y no se puede recuperar.\n\n• Quien conozca tu correo y tu nombre completo puede restablecer tu contraseña desde este teléfono.\n\n• Tu sesión y tus movimientos no se suben a la copia de seguridad en la nube.\n\n• Incash no da asesoría financiera: los resúmenes son solo informativos.</string>
     <string name="entendido">Entendido</string>
+
+    <!-- Perfil -->
+    <string name="correo">Correo electrónico</string>
+
+    <!-- Mensajes de validación y resultados -->
+    <string name="falta_correo">Por favor, ingresa tu correo electrónico</string>
+    <string name="correo_invalido">Ingresa un correo electrónico válido</string>
+    <string name="falta_clave">Por favor, ingresa tu contraseña</string>
+    <string name="clave_corta">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="falta_nombre">Por favor, ingresa tu nombre completo</string>
+    <string name="falta_confirmar">Por favor, confirma tu contraseña</string>
+    <string name="claves_no_coinciden">Las contraseñas no coinciden</string>
+    <string name="falta_aceptar_terminos">Debes aceptar los Términos y la Política de privacidad</string>
+    <string name="terminos_aceptar_html"><![CDATA[Acepto los <b>Términos y condiciones</b> y la <b>Política de privacidad</b>]]></string>
+
+    <string name="verificando_credenciales">Verificando credenciales…</string>
+    <string name="login_error">No se pudo iniciar sesión, intenta de nuevo</string>
+    <string name="bienvenido">¡Bienvenido, %1$s!</string>
+    <string name="login_incorrecto">Correo o contraseña incorrectos</string>
+
+    <string name="creando_cuenta">Creando tu cuenta…</string>
+    <string name="registro_error">No se pudo crear la cuenta, intenta de nuevo</string>
+    <string name="cuenta_creada">¡Cuenta creada! Ya puedes iniciar sesión</string>
+    <string name="correo_repetido">Ese correo ya está registrado</string>
+
+    <string name="clave_cambiada">Contraseña actualizada. Ya puedes iniciar sesión.</string>
+    <string name="recuperar_no_coincide">El correo y el nombre no coinciden con ninguna cuenta</string>
+    <string name="clave_cambio_error">No se pudo cambiar la contraseña, intenta de nuevo</string>
+
+    <string name="editar_movimiento">Editar movimiento</string>
+    <string name="monto_invalido">Ingresa un monto mayor a 0</string>
+    <string name="falta_descripcion">Ingresa una descripción</string>
+    <string name="movimiento_creado">Movimiento creado</string>
+    <string name="movimiento_actualizado">Movimiento actualizado</string>
+    <string name="movimiento_eliminado">Movimiento eliminado</string>
+    <string name="eliminar_movimiento">Eliminar movimiento</string>
+    <string name="eliminar_movimiento_pregunta">¿Seguro que quieres eliminar este movimiento?</string>
+    <string name="accion_error">No se pudo completar, intenta de nuevo</string>
+    <string name="movimientos_error">No se pudieron cargar los movimientos</string>
+
+    <string name="saludo">Hola, %1$s</string>
+    <string name="datos_error">No se pudieron cargar los datos</string>
+    <string name="sin_gastos_mes">Sin gastos en este mes</string>
 </resources>

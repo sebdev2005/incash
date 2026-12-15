@@ -11,15 +11,18 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.incash_proyecto.Preferencias
 import com.example.incash_proyecto.R
+import com.example.incash_proyecto.Sesion
 import android.widget.RadioGroup
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 class MovimientosActivity : AppCompatActivity() {
 
-    private var porPagina = 10
-    private var limite: Int? = porPagina
+    private var porPagina = Preferencias.PAGINA_POR_DEFECTO
+    /** Cuántos movimientos se muestran: crece de a [porPagina] con "Ver más". */
+    private var limite = porPagina
     private var carga: Job? = null
 
     private lateinit var lista: LinearLayout
@@ -43,15 +46,26 @@ class MovimientosActivity : AppCompatActivity() {
             }
         )
 
-        filtro.setOnCheckedChangeListener { _, _ -> cargar() }
+        savedInstanceState?.let { limite = it.getInt(KEY_LIMITE, porPagina).coerceAtLeast(porPagina) }
+
+        // Al cambiar el filtro se vuelve a la primera página.
+        filtro.setOnCheckedChangeListener { _, _ ->
+            limite = porPagina
+            cargar()
+        }
         findViewById<TextView>(R.id.tvVerMas).setOnClickListener {
-            limite = null
+            limite += porPagina
             cargar()
         }
         findViewById<View>(R.id.btnVolver).setOnClickListener { finish() }
         findViewById<View>(R.id.btnNuevo).setOnClickListener {
             startActivity(Intent(this, MovimientoFormActivity::class.java))
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_LIMITE, limite)
     }
 
     // Se recarga al volver del formulario.
@@ -69,16 +83,19 @@ class MovimientosActivity : AppCompatActivity() {
         carga?.cancel() // evita que una respuesta vieja pise el filtro nuevo
         carga = lifecycleScope.launch {
             try {
+                val ctx = this@MovimientosActivity
+                val usuarioId = Sesion.usuarioId(ctx)
                 val hoy = LocalDate.now()
-                val (ingresos, gastos) = MovimientosRepo.totalesDesde(this@MovimientosActivity, hoy.withDayOfMonth(1), hoy.withDayOfMonth(1).plusMonths(1))
-                val movimientos = MovimientosRepo.listar(this@MovimientosActivity, tipo, limite)
+                val inicioMes = hoy.withDayOfMonth(1)
+                val (ingresos, gastos) = MovimientosRepo.totales(ctx, usuarioId, inicioMes, inicioMes.plusMonths(1))
+                val movimientos = MovimientosRepo.listar(ctx, usuarioId, tipo, limite)
                 findViewById<TextView>(R.id.tvIngresosMes).text = "+" + formatoCop(ingresos)
                 findViewById<TextView>(R.id.tvGastosMes).text = "-" + formatoCop(gastos)
                 pintar(movimientos, hoy)
             } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
+                if (e is CancellationException) throw e
                 Log.e("MOVIMIENTOS", "Error cargando movimientos", e)
-                Toast.makeText(this@MovimientosActivity, "No se pudieron cargar los movimientos", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@MovimientosActivity, R.string.movimientos_error, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -112,6 +129,10 @@ class MovimientosActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.tvVacio).visibility = if (movimientos.isEmpty()) View.VISIBLE else View.GONE
         findViewById<View>(R.id.tvVerMas).visibility =
-            if (limite != null && movimientos.size == limite) View.VISIBLE else View.GONE
+            if (movimientos.size == limite) View.VISIBLE else View.GONE // si llegó una página llena, puede haber más
+    }
+
+    private companion object {
+        const val KEY_LIMITE = "limite"
     }
 }
